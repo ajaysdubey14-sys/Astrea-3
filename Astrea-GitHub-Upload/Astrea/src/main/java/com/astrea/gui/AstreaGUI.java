@@ -432,12 +432,7 @@ public class AstreaGUI extends GuiScreen {
                 show(Category.TIMERS, null);
             }
         });
-        button(x, y + 54, w, "Dungeons", mouseX, mouseY, new Action() {
-            public void run(int mx) {
-                show(Category.DUNGEONS, null);
-            }
-        });
-        y += 76;
+        y += 60;
         drawString(fontRendererObj, "Recent activity", x, y, Theme.ACCENT);
         for (String entry : ActivityLog.entries()) {
             y += 11;
