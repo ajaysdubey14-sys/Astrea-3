@@ -30,6 +30,8 @@ public final class SlayerTracker {
     private static final Map<String, Integer> bossDrops = new LinkedHashMap<String, Integer>();
     private static final Map<String, Integer> minibossDrops = new LinkedHashMap<String, Integer>();
     private static final Pattern DROP_ITEM = Pattern.compile("(?i)\\((?:(\\d+)\\s*x\\s*)?([^()]+?)\\)");
+    // Hypixel-style sack notifications: [Sacks] +12 Revenant Flesh (Last 30s.)
+    private static final Pattern SACK_ITEM = Pattern.compile("(?i)\\[sacks?\\]\\s*\\+([\\d,]+)\\s*(?:x\\s*)?(.+?)(?:\\s*\\(.*)?$");
     private static long minibossDropUntil;
     private static long bossDropUntil;
 
@@ -59,6 +61,20 @@ public final class SlayerTracker {
             boss = "";
             health = -1F;
             lastBossSeen = 0L;
+        }
+
+        // Sack notifications are the only reliable signal for items stored directly in sacks.
+        // Count only named items on the selected Slayer's known-drop list; aggregate-only
+        // messages such as "[Sacks] +12 items" cannot safely be attributed to a Slayer.
+        Matcher sackMatcher = SACK_ITEM.matcher(line.trim());
+        if (sackMatcher.matches()) {
+            String item = sackMatcher.group(2).trim().replaceAll("[.!]$", "").trim();
+            int amount = parseAmount(sackMatcher.group(1));
+            String slayerType = activeSlayerType();
+            if (amount > 0 && isKnownSlayerDrop(slayerType, item)
+                    && (System.currentTimeMillis() <= bossDropUntil || !boss.isEmpty())) {
+                addDrop(bossDrops, item, amount);
+            }
         }
 
         // Count item announcements separately for boss and miniboss rewards.
@@ -103,6 +119,40 @@ public final class SlayerTracker {
             lastDrop = line.trim();
             if (Features.slayerDropAlerts.value) ActivityLog.add("Slayer RNG drop: " + lastDrop);
         }
+    }
+
+    private static int parseAmount(String value) {
+        try { return Integer.parseInt(value.replace(",", "")); }
+        catch (NumberFormatException ignored) { return 0; }
+    }
+
+    private static String activeSlayerType() {
+        String active = boss.toLowerCase(Locale.ROOT);
+        if (active.contains("revenant")) return "revenant";
+        if (active.contains("tarantula")) return "tarantula";
+        if (active.contains("sven")) return "sven";
+        if (active.contains("voidgloom")) return "voidgloom";
+        if (active.contains("inferno")) return "inferno";
+        if (active.contains("riftstalker")) return "riftstalker";
+        if (Features.slayerBoss == null) return "all";
+        return Features.slayerBoss.get().toLowerCase(Locale.ROOT);
+    }
+
+    private static boolean isKnownSlayerDrop(String type, String item) {
+        String name = item.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9 ]", "").trim();
+        String[] revenant = {"revenant flesh", "foul flesh", "undead catalyst", "revenant catalyst", "pestilence rune", "beheaded horror", "revenant viscera", "smite vi", "scythe blade", "wither catalyst"};
+        String[] tarantula = {"toxic arrow poison", "spider catalyst", "fly swatter", "digested mosquito", "tarantula silk", "bite rune", "webbed", "tоксic arrow poison"};
+        String[] sven = {"wolf tooth", "hamster wheel", "spirit rune", "red claw egg", "couture rune", "grizzly bait", "critical vi", "overflux capacitor", "packmaster tooth"};
+        String[] voidgloom = {"null atom", "summoning eye", "ender artifact", "ender relic", "judgement core", "exceedingly rare ender artifact", "emanate", "null ovoid", "twilight arrow poison"};
+        String[] inferno = {"derelict ash", "gabagool", "crude gabagool", "distillate", "reaper pepper", "scorched books", "vertex", "apex", "inferno minion"};
+        String[] rift = {"hemovibe", "rift prism", "vampire dentist relic", "soul fragment", "blood badge"};
+        String[][] lists = {revenant, tarantula, sven, voidgloom, inferno, rift};
+        String[] types = {"revenant", "tarantula", "sven", "voidgloom", "inferno", "riftstalker"};
+        for (int i = 0; i < lists.length; i++) {
+            if (!type.equals("all") && !type.equals(types[i])) continue;
+            for (String possible : lists[i]) if (name.equals(possible)) return true;
+        }
+        return false;
     }
 
     private static void addDrop(Map<String, Integer> target, String item, int amount) {
