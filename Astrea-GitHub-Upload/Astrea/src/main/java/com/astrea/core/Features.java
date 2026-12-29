@@ -35,7 +35,12 @@ public final class Features {
     public static Setting.Toggle slayerBossAlerts;
     public static Setting.Toggle slayerDropAlerts;
     public static Setting.Slider slayerRange;
-    public static Setting.Toggle slayerAreaOnly;\n    public static Feature timers;\n    public static Setting.Toggle timerHideInTab;\n    public static Setting.Toggle timerHideInChat;\n    public static Setting.Toggle timerHideInMenus;\n    public static Setting.Toggle timerStopOnChat;
+    public static Setting.Toggle slayerAreaOnly;
+    public static Feature timers;
+    public static Setting.Toggle timerHideInTab;
+    public static Setting.Toggle timerHideInChat;
+    public static Setting.Toggle timerHideInMenus;
+    public static Setting.Toggle timerStopOnChat;
 
     private Features() {}
 
