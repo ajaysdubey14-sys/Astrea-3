@@ -3,6 +3,7 @@ package com.astrea.events;
 import com.astrea.compatibility.FakepixelDetector;
 import com.astrea.core.AstreaCore;
 import com.astrea.feature.SlayerTracker;
+import com.astrea.feature.SlayerRngMeter;
 import com.astrea.hud.HudRenderer;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -28,6 +29,7 @@ public class WorldEvents {
     public void onDisconnect(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
         FakepixelDetector.reset();
         SlayerTracker.reset();
+        SlayerRngMeter.reset();
     }
 
     private void cleanUp() {
