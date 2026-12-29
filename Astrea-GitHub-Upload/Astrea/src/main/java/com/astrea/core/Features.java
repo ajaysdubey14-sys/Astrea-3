@@ -76,11 +76,11 @@ public final class Features {
                 "Tracks nearby Slayer bosses, health, fight timer and detected drops",
                 Category.SLAYER, true, true).inSection("General"));
         HudFeature slayerHud = REGISTRY.register(new HudFeature("slayerHud", "Slayer HUD",
-                "Boss name, health, timer and drop count", Category.SLAYER, false, 0.72, 0.18,
+                "Boss name, health, timer and Slayer item drop totals", Category.SLAYER, false, 0.72, 0.18,
                 new HudFeature.Content() {
             public List<String> lines(boolean preview) {
                 return preview ? Arrays.asList("Slayer: Voidgloom", "HP: 120M / 120M",
-                        "Boss timer: 32s", "Drops: 2", "Last drop: —") : mergeSlayerLines();
+                        "Boss timer: 32s", "RNG drops: 2", "Boss: 12x Revenant Flesh", "Miniboss: 3x Revenant Flesh") : mergeSlayerLines();
             }
         }));
         slayerHud.inSection("HUD");
@@ -105,8 +105,8 @@ public final class Features {
         slayerBossAlerts = slayer.add(new Setting.Toggle("bossAlerts", "Boss alerts",
                 "Add an activity alert when a Slayer boss is detected", true));
         slayerBossAlerts.section = "Boss Tracker";
-        slayerShowDrops = slayer.add(new Setting.Toggle("showDrops", "Show RNG drop tracker",
-                "Display the count and latest detected RNG drop", true));
+        slayerShowDrops = slayer.add(new Setting.Toggle("showDrops", "Show Slayer drop tracker",
+                "Display RNG drops and separate item totals from bosses and minibosses", true));
         slayerShowDrops.section = "RNG Drops";
         slayerDropAlerts = slayer.add(new Setting.Toggle("dropAlerts", "RNG drop alerts",
                 "Add an activity alert when an RNG drop is detected", true));
