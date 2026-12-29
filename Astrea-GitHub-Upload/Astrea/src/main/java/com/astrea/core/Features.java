@@ -26,6 +26,14 @@ public final class Features {
     public static Setting.Toggle alertSound;
     public static Setting.Slider alertSeconds;
     public static Feature slayer;
+    public static Setting.Choice slayerBoss;
+    public static Setting.Toggle slayerShowHealth;
+    public static Setting.Toggle slayerShowTimer;
+    public static Setting.Toggle slayerShowDrops;
+    public static Setting.Toggle slayerBossAlerts;
+    public static Setting.Toggle slayerDropAlerts;
+    public static Setting.Toggle slayerRngesusOnly;
+    public static Setting.Slider slayerRange;
 
     private Features() {
     }
@@ -79,6 +87,24 @@ public final class Features {
                         "Boss timer: 32s", "Drops: 2") : Arrays.asList(SlayerTracker.hudLines());
             }
         }));
+
+        slayerBoss = slayer.add(new Setting.Choice("boss", "Tracked Slayer",
+                "Choose which Slayer boss Astrea tracks", 0,
+                "All", "Revenant", "Tarantula", "Sven", "Voidgloom", "Inferno"));
+        slayerShowHealth = slayer.add(new Setting.Toggle("showHealth", "Show boss health",
+                "Display the detected boss health", true));
+        slayerShowTimer = slayer.add(new Setting.Toggle("showTimer", "Show boss timer",
+                "Display time since the boss was detected", true));
+        slayerShowDrops = slayer.add(new Setting.Toggle("showDrops", "Show drop tracker",
+                "Display detected drop count and last drop", true));
+        slayerBossAlerts = slayer.add(new Setting.Toggle("bossAlerts", "Boss alerts",
+                "Add an activity alert when a Slayer boss is detected", true));
+        slayerDropAlerts = slayer.add(new Setting.Toggle("dropAlerts", "Drop alerts",
+                "Add an activity alert when a Slayer drop is detected", true));
+        slayerRngesusOnly = slayer.add(new Setting.Toggle("rngesusOnly", "RNGesus drops only",
+                "Only count chat messages marked as RNGesus drops", false));
+        slayerRange = slayer.add(new Setting.Slider("range", "Detection range",
+                "Maximum distance to scan for a Slayer boss", 8, 64, 4, 36));
 
         serverAlerts = REGISTRY.register(new Feature("serverAlerts", "SkyBlock detected alert",
                 "Popup when Fakepixel SkyBlock is detected", Category.NOTIFICATIONS, true, true));
