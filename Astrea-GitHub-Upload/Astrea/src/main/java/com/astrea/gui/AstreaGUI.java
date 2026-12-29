@@ -157,7 +157,20 @@ public class AstreaGUI extends GuiScreen {
         }
     }
 
-    private List<Feature> searchableFeatures(String query) {\n        List<Feature> visible = new ArrayList<Feature>();\n        for (Feature feature : Features.REGISTRY.search(query)) {\n            if (!isDungeonFeature(feature.category)) visible.add(feature);\n        }\n        return visible;\n    }\n\n    private boolean isDungeonFeature(Category c) {\n        return c == Category.DUNGEONS || c == Category.MAP || c == Category.SECRETS\n                || c == Category.PUZZLES || c == Category.ESP;\n    }\n\n    private List<Feature> featuresForCategory(Category selected) {
+    private List<Feature> searchableFeatures(String query) {
+        List<Feature> visible = new ArrayList<Feature>();
+        for (Feature feature : Features.REGISTRY.search(query)) {
+            if (!isDungeonFeature(feature.category)) visible.add(feature);
+        }
+        return visible;
+    }
+
+    private boolean isDungeonFeature(Category c) {
+        return c == Category.DUNGEONS || c == Category.MAP || c == Category.SECRETS
+                || c == Category.PUZZLES || c == Category.ESP;
+    }
+
+    private List<Feature> featuresForCategory(Category selected) {
         if (selected != Category.DUNGEONS) return Features.REGISTRY.in(selected);
         List<Feature> grouped = new ArrayList<Feature>();
         grouped.addAll(Features.REGISTRY.in(Category.DUNGEONS));
