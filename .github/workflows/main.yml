@@ -1,0 +1,45 @@
+name: build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            17
+      - name: Check Java versions
+        shell: bash
+        run: |
+          set -o pipefail
+          "$JAVA_HOME/bin/java" -version 2>&1 | grep 'version "17'
+          "$JAVA_HOME_8_X64/bin/javac" -version 2>&1 | grep 'javac 1\.8'
+      - name: Build
+        shell: bash
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew clean build --no-daemon --stacktrace 2>&1 | tee build.log
+      - name: Check the jar
+        shell: bash
+        run: |
+          jar=$(ls build/libs/astrea-*.jar)
+          unzip -l "$jar" | grep com/astrea/Astrea.class
+          unzip -l "$jar" | grep mcmod.info
+          javap -v -classpath "$jar" com.astrea.Astrea | grep "major version: 52"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: astrea
+          path: build/libs/astrea-*.jar
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: build.log
