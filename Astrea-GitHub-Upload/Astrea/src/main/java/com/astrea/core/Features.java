@@ -81,7 +81,7 @@ public final class Features {
                 new HudFeature.Content() {
             public List<String> lines(boolean preview) {
                 return preview ? Arrays.asList("Slayer: Voidgloom", "HP: 120M / 120M",
-                        "Boss timer: 32s", "Drops: 2", "Last drop: Rare drop! Potato") : mergeSlayerLines();
+                        "Boss timer: 32s", "Drops: 2", "Last drop: —") : mergeSlayerLines();
             }
         }));
         slayerHud.inSection("HUD");
