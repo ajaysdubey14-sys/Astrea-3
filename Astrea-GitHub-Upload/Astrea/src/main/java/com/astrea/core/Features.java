@@ -74,7 +74,7 @@ public final class Features {
 
         slayer = REGISTRY.register(new Feature("slayer", "Slayer tracker",
                 "Tracks nearby Slayer bosses, health, fight timer and detected drops",
-                Category.SLAYER, true, true).inSection("Tracking"));
+                Category.SLAYER, true, true).inSection("General"));
         HudFeature slayerHud = REGISTRY.register(new HudFeature("slayerHud", "Slayer HUD",
                 "Boss name, health, timer and drop count", Category.SLAYER, false, 0.72, 0.18,
                 new HudFeature.Content() {
@@ -85,21 +85,32 @@ public final class Features {
         }));
         slayerHud.inSection("HUD");
         slayerHud.textColor.value = "C4B5FD";
+        for (Setting setting : slayerHud.settings()) {
+            setting.section = setting.id.equals("x") || setting.id.equals("y") || setting.id.equals("scale")
+                    ? "Position" : "Appearance";
+        }
         slayerBoss = slayer.add(new Setting.Choice("boss", "Tracked Slayer",
                 "Choose which Slayer boss Astrea tracks", 0,
                 "All", "Revenant", "Tarantula", "Sven", "Voidgloom", "Inferno", "Riftstalker"));
-        slayerShowHealth = slayer.add(new Setting.Toggle("showHealth", "Show boss health",
-                "Display the detected boss health", true));
-        slayerShowTimer = slayer.add(new Setting.Toggle("showTimer", "Show boss timer",
-                "Display time since the boss was detected", true));
-        slayerShowDrops = slayer.add(new Setting.Toggle("showDrops", "Show drop tracker",
-                "Display detected drop count and last drop", true));
-        slayerBossAlerts = slayer.add(new Setting.Toggle("bossAlerts", "Boss alerts",
-                "Add an activity alert when a Slayer boss is detected", true));
-        slayerDropAlerts = slayer.add(new Setting.Toggle("dropAlerts", "Drop alerts",
-                "Add an activity alert when a Slayer drop is detected", true));
+        slayerBoss.section = "General";
         slayerRange = slayer.add(new Setting.Slider("range", "Detection range",
                 "Maximum distance to scan for a Slayer boss", 8, 64, 4, 36));
+        slayerRange.section = "General";
+        slayerShowHealth = slayer.add(new Setting.Toggle("showHealth", "Show boss health",
+                "Display the detected boss health", true));
+        slayerShowHealth.section = "Boss Tracker";
+        slayerShowTimer = slayer.add(new Setting.Toggle("showTimer", "Show boss timer",
+                "Display time since the boss was detected", true));
+        slayerShowTimer.section = "Boss Tracker";
+        slayerBossAlerts = slayer.add(new Setting.Toggle("bossAlerts", "Boss alerts",
+                "Add an activity alert when a Slayer boss is detected", true));
+        slayerBossAlerts.section = "Boss Tracker";
+        slayerShowDrops = slayer.add(new Setting.Toggle("showDrops", "Show RNG drop tracker",
+                "Display the count and latest detected RNG drop", true));
+        slayerShowDrops.section = "RNG Drops";
+        slayerDropAlerts = slayer.add(new Setting.Toggle("dropAlerts", "RNG drop alerts",
+                "Add an activity alert when an RNG drop is detected", true));
+        slayerDropAlerts.section = "RNG Drops";
 
         serverAlerts = REGISTRY.register(new Feature("serverAlerts", "SkyBlock detected alert",
                 "Popup when Fakepixel SkyBlock is detected", Category.NOTIFICATIONS, true, true));
