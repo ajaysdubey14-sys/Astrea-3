@@ -6,6 +6,7 @@ import com.astrea.feature.Feature;
 import com.astrea.feature.FeatureRegistry;
 import com.astrea.feature.Setting;
 import com.astrea.feature.SlayerTracker;
+import com.astrea.feature.SlayerRngMeter;
 import com.astrea.gui.Theme;
 import com.astrea.hud.HudFeature;
 import net.minecraft.client.Minecraft;
@@ -28,6 +29,7 @@ public final class Features {
     public static Setting.Toggle alertSound;
     public static Setting.Slider alertSeconds;
     public static Feature slayer;
+    public static Feature slayerRngMeter;
     public static Setting.Choice slayerBoss;
     public static Setting.Toggle slayerShowHealth;
     public static Setting.Toggle slayerShowTimer;
@@ -84,6 +86,9 @@ public final class Features {
                         "Boss timer: 32s", "Drops: 2") : Arrays.asList(SlayerTracker.hudLines());
             }
         }));
+        slayerRngMeter = REGISTRY.register(new Feature("slayerRngMeter", "Slayer RNG Meter",
+                "Reads the selected drop and live XP progress from the Slayer RNG Meter menu",
+                Category.SLAYER, true, true));
         slayerBoss = slayer.add(new Setting.Choice("boss", "Tracked Slayer",
                 "Choose which Slayer boss Astrea tracks", 0,
                 "All", "Revenant", "Tarantula", "Sven", "Voidgloom", "Inferno"));
@@ -111,6 +116,13 @@ public final class Features {
                 "How often the server is checked", Category.PERFORMANCE, false, true));
         detectionTicks = performance.add(new Setting.Slider("ticks", "Check every (ticks)",
                 "20 ticks is one second", 10, 100, 10, 20));
+    }
+
+    private static List<String> mergeSlayerLines() {
+        List<String> lines = new java.util.ArrayList<String>();
+        lines.addAll(Arrays.asList(SlayerTracker.hudLines()));
+        lines.addAll(Arrays.asList(SlayerRngMeter.hudLines()));
+        return lines;
     }
 
     private static String yesNo(boolean value) { return value ? "yes" : "no"; }
