@@ -35,6 +35,7 @@ public class WorldEvents {
     private void cleanUp() {
         FakepixelDetector.reset();
         SlayerTracker.reset();
+        SlayerRngMeter.reset();
         HudRenderer.clearToast();
         AstreaCore.get().config().saveIfDirty();
     }
