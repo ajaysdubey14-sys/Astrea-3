@@ -170,15 +170,14 @@ public final class SlayerRngMeter {
                     NBTTagCompound extra = stack.getSubCompound("ExtraAttributes", false);
                     if (extra != null) selectedId = extra.getString("id");
                 }
-                if (lower.contains("progress") || lower.contains("rng meter xp") || lower.matches(".*\\b[0-9,]+\\s*/\\s*[0-9,]+\\s*xp.*")) {
+                if (lower.contains("progress") || lower.contains("rng meter xp")) {
                     Matcher matcher = FRACTION.matcher(text);
-                    if (matcher.find()) {
-                        progress = parseNumber(matcher.group(1));
-                        required = parseNumber(matcher.group(2));
-                    }
+                    if (matcher.find()) progress = parseNumber(matcher.group(1));
                 }
             }
         }
+        Long goal = selectedId.isEmpty() || boss.isEmpty() ? null : COSTS.get(boss + "|" + selectedId);
+        required = goal == null ? -1L : goal.longValue();
         initialized = true;
     }
 
@@ -214,13 +213,9 @@ public final class SlayerRngMeter {
             lines.add(String.format(Locale.ROOT, "Progress: %,d / %,d XP (%.1f%%)", progress, required, percent));
             long remaining = Math.max(0L, required - progress);
             lines.add(String.format(Locale.ROOT, "XP remaining: %,d", remaining));
-            if (!boss.isEmpty() && !selectedId.isEmpty()) {
-                Long cost = COSTS.get(boss + "|" + selectedId);
-                if (cost != null && cost > 0L) {
-                    lines.add(String.format(Locale.ROOT, "Bosses remaining: %.1f (at %,d XP/boss)", remaining / (double) cost, cost));
-                }
-            }
+            if (required > 0L) lines.add(String.format(Locale.ROOT, "Required XP for drop: %,d", required));
         } else {
+            if (required > 0L) lines.add(String.format(Locale.ROOT, "Required XP for drop: %,d", required));
             lines.add("Progress: reading meter...");
         }
         return lines.toArray(new String[lines.size()]);
