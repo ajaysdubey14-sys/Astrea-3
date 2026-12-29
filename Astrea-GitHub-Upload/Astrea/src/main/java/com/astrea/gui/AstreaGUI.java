@@ -117,6 +117,8 @@ public class AstreaGUI extends GuiScreen {
             drawHome(x, y, w, mouseX, mouseY);
         } else if (category == Category.ABOUT) {
             drawAbout(x, y, w);
+        } else if (category == Category.TIMERS) {
+            drawTimers(x, y, w, mouseX, mouseY);
         } else {
             drawList(featuresForCategory(category), "No features here yet. They arrive in a later phase.",
                     x, y, w, mouseX, mouseY);
@@ -447,6 +449,51 @@ public class AstreaGUI extends GuiScreen {
         drawString(fontRendererObj, label, x, y, Theme.TEXT);
         drawString(fontRendererObj, detected ? "detected" : "not detected", x + w - 72, y,
                 detected ? Theme.SUCCESS : Theme.WARNING);
+    }
+
+    private void drawTimers(int x, int y, int w, int mouseX, int mouseY) {
+        drawString(fontRendererObj, "TIMER MANAGER", x + 2, y + 2, Theme.ACCENT);
+        drawString(fontRendererObj, "Up to 5 timers · stopped timers stay available", x + 2, y + 13, Theme.TEXT_DIM);
+        int rowY = y + 30;
+        for (int slot = 1; slot <= 5; slot++) {
+            final int number = slot;
+            boolean exists = com.astrea.feature.TimerManager.exists(slot);
+            boolean running = com.astrea.feature.TimerManager.isRunning(slot);
+            String label = exists ? com.astrea.feature.TimerManager.name(slot) : "Empty slot";
+            String elapsed = exists ? com.astrea.feature.TimerManager.elapsed(slot) : "--:--";
+            drawRect(x, rowY, x + w, rowY + 27, Theme.PANEL);
+            drawString(fontRendererObj, number + ". " + fontRendererObj.trimStringToWidth(label, 82),
+                    x + 5, rowY + 4, Theme.TEXT);
+            drawString(fontRendererObj, elapsed + (running ? "  RUNNING" : exists ? "  STOPPED" : ""),
+                    x + 5, rowY + 15, running ? Theme.SUCCESS : Theme.TEXT_DIM);
+            int bx = x + w - 190;
+            if (!exists) {
+                button(bx, rowY + 6, 43, "Start", mouseX, mouseY, new Action() {
+                    public void run(int mx) {
+                        if (com.astrea.compatibility.FakepixelDetector.onSkyblock()) com.astrea.feature.TimerManager.start("Timer " + number);
+                        else net.minecraft.client.Minecraft.getMinecraft().thePlayer.addChatMessage(
+                                new net.minecraft.util.ChatComponentText("§cTimers can only be started in SkyBlock"));
+                    }
+                });
+            } else {
+                button(bx, rowY + 6, 43, running ? "Pause" : "Resume", mouseX, mouseY, new Action() {
+                    public void run(int mx) { if (running) com.astrea.feature.TimerManager.stop(number); else com.astrea.feature.TimerManager.start(number); }
+                });
+                button(bx + 46, rowY + 6, 43, "Restart", mouseX, mouseY, new Action() {
+                    public void run(int mx) { com.astrea.feature.TimerManager.restart(number); }
+                });
+                button(bx + 92, rowY + 6, 43, "Reset", mouseX, mouseY, new Action() {
+                    public void run(int mx) { com.astrea.feature.TimerManager.reset(number); }
+                });
+            }
+            rowY += 31;
+        }
+        button(x, rowY + 2, 90, "Stop all", mouseX, mouseY, new Action() {
+            public void run(int mx) { com.astrea.feature.TimerManager.stopAll(); }
+        });
+        button(x + 96, rowY + 2, 90, "Restart all", mouseX, mouseY, new Action() {
+            public void run(int mx) { for (int i = 1; i <= 5; i++) com.astrea.feature.TimerManager.restart(i); }
+        });
     }
 
     private void drawAbout(int x, int y, int w) {
