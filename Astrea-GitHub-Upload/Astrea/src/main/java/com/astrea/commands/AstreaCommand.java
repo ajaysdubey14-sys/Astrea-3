@@ -8,6 +8,7 @@ import com.astrea.feature.Feature;
 import com.astrea.feature.TimerManager;
 import com.astrea.compatibility.FakepixelDetector;
 import com.astrea.gui.AstreaGUI;
+import com.astrea.gui.AstreaLauncher;
 import com.astrea.hud.HudEditor;
 import com.astrea.utils.ChatUtils;
 import net.minecraft.command.CommandBase;
@@ -23,7 +24,7 @@ public class AstreaCommand extends CommandBase {
 
     @Override
     public String getCommandUsage(ICommandSender sender) {
-        return "/astrea [help|slayer|dungeon|hud|timer|rngtest|reload|reset|debug|toggle <feature>]";
+        return "/astrea [slayer|dungeon|hud|timer|rngtest|reload|reset|debug|toggle <feature>]";
     }
 
     @Override
@@ -40,7 +41,7 @@ public class AstreaCommand extends CommandBase {
     public void processCommand(ICommandSender sender, String[] args) {
         String sub = args.length == 0 ? "" : args[0].toLowerCase(java.util.Locale.ROOT);
         if (sub.isEmpty()) {
-            TickEvents.open(new AstreaGUI());
+            TickEvents.open(new AstreaLauncher());
         } else if (sub.equals("slayer")) {
             TickEvents.open(new AstreaGUI(Category.SLAYER));
         } else if (sub.equals("dungeon")) {
