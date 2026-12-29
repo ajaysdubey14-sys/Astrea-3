@@ -35,6 +35,12 @@ public final class Features {
     public static Setting.Toggle slayerShowDrops;
     public static Setting.Toggle slayerBossAlerts;
     public static Setting.Toggle slayerDropAlerts;
+    public static Setting.Toggle rngRevealEnabled;
+    public static Setting.Toggle rngRevealRings;
+    public static Setting.Toggle rngRevealSound;
+    public static Setting.Slider rngRevealDuration;
+    public static Setting.Slider rngRevealSize;
+    public static Setting.Slider rngRevealVolume;
     public static Setting.Slider slayerRange;
     public static Setting.Toggle slayerAreaOnly;
     public static Feature timers;
@@ -125,6 +131,18 @@ public final class Features {
         slayerDropAlerts = slayer.add(new Setting.Toggle("dropAlerts", "RNG drop alerts",
                 "Add an activity alert when an RNG drop is detected", true));
         slayerDropAlerts.section = "RNG Drops";
+        rngRevealEnabled = slayer.add(new Setting.Toggle("rngRevealEnabled", "RNG reveal animation", "Play a centre-screen reveal when a genuine Slayer RNG drop is detected", true));
+        rngRevealEnabled.section = "RNG Reveal";
+        rngRevealRings = slayer.add(new Setting.Toggle("rngRevealRings", "Rotating ring effects", "Show orbiting energy rings around the revealed item", true));
+        rngRevealRings.section = "RNG Reveal";
+        rngRevealSound = slayer.add(new Setting.Toggle("rngRevealSound", "Reveal sound", "Play a short sound when the item reaches full size", true));
+        rngRevealSound.section = "RNG Reveal";
+        rngRevealDuration = slayer.add(new Setting.Slider("rngRevealDuration", "Animation duration", "Total reveal duration in seconds", 0.5, 3.0, 0.25, 1.5));
+        rngRevealDuration.section = "RNG Reveal";
+        rngRevealSize = slayer.add(new Setting.Slider("rngRevealSize", "Item size", "Scale of the item at the peak of the reveal", 0.5, 2.0, 0.05, 1.0));
+        rngRevealSize.section = "RNG Reveal";
+        rngRevealVolume = slayer.add(new Setting.Slider("rngRevealVolume", "Sound volume", "Volume of the reveal sound", 0.0, 1.0, 0.05, 0.7));
+        rngRevealVolume.section = "RNG Reveal";
 
         timers = REGISTRY.register(new Feature("timers", "Timer manager",
                 "Run up to five independent timers while playing SkyBlock", Category.TIMERS, true, true)
