@@ -1,6 +1,7 @@
 package com.astrea;
 
 import com.astrea.core.AstreaCore;
+import com.astrea.commands.AstreaHelpCommand;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
@@ -20,5 +21,6 @@ public class Astrea {
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         AstreaCore.get().init();
+        net.minecraftforge.client.ClientCommandHandler.instance.registerCommand(new AstreaHelpCommand());
     }
 }
