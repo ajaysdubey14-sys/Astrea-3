@@ -112,7 +112,7 @@ public class AstreaGUI extends GuiScreen {
         int w = right - 12 - x;
         int y = top + 42;
         drawString(fontRendererObj, search.isEmpty() ? category.title.toUpperCase() : "SEARCH RESULTS",
-                x + 1, top + 32, Theme.HIGHLIGHT;
+                x + 1, top + 32, Theme.HIGHLIGHT);
         if (!search.isEmpty()) {
             drawList(searchableFeatures(search), "No features match your search.", x, y, w, mouseX, mouseY);
         } else if (open != null) {
