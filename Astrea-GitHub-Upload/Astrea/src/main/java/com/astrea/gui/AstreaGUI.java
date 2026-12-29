@@ -254,22 +254,25 @@ public class AstreaGUI extends GuiScreen {
                     y += 10;
                 }
             }
-            drawRect(x, y, x + w, y + ROW - 2, Theme.PANEL);
-            drawString(fontRendererObj, f.name, x + 6, y + 6, Theme.TEXT);
-            drawString(fontRendererObj, ">", x + w - 10, y + 6, Theme.ACCENT);
-            if (f.toggleable) {
-                drawSwitch(f.enabled(), x + w - 38, y + 5);
-                hits.add(new Hit(x + w - 38, y + 5, 20, 10, new Action() {
-                    public void run(int mx) {
-                        toggle(f);
-                    }
-                }));
-            }
             Hit row = new Hit(x, y, w, ROW - 2, new Action() {
                 public void run(int mx) {
                     show(category == Category.DUNGEONS ? Category.DUNGEONS : f.category, f);
                 }
             });
+            drawRect(x, y, x + w, y + ROW - 2,
+                    row.contains(mouseX, mouseY) ? 0xFF252232 : Theme.PANEL);
+            drawRect(x, y + ROW - 3, x + w, y + ROW - 2, 0xFF292635);
+            drawString(fontRendererObj, f.name, x + 9, y + 6, Theme.TEXT);
+            if (f.toggleable) {
+                drawSwitch(f.enabled(), x + w - 31, y + 5);
+                hits.add(new Hit(x + w - 33, y + 4, 25, 13, new Action() {
+                    public void run(int mx) {
+                        toggle(f);
+                    }
+                }));
+            } else {
+                drawString(fontRendererObj, "›", x + w - 10, y + 6, Theme.TEXT_DIM);
+            }
             hits.add(row);
             if (row.contains(mouseX, mouseY)) {
                 tooltip = f.description;
