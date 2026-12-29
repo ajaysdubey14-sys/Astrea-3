@@ -5,6 +5,7 @@ import com.astrea.core.Features;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.client.event.ClientChatReceivedEvent;
 
@@ -22,6 +23,8 @@ public final class SlayerTracker {
     private static String lastDrop = "None";
     private static float health = -1F;
     private static float maxHealth = -1F;
+    private static int killsSinceTargetDrop;
+    private static int targetDrops;
 
     private SlayerTracker() {}
 
@@ -40,6 +43,7 @@ public final class SlayerTracker {
         if (lower.contains("slayer quest complete") || lower.contains("slayer boss slain")
                 || lower.contains("boss slain") || lower.contains("slayer completed")) {
             if (!boss.isEmpty()) ActivityLog.add(boss + " defeated");
+            killsSinceTargetDrop++;
             boss = "";
             health = -1F;
             lastBossSeen = 0L;
@@ -64,6 +68,12 @@ public final class SlayerTracker {
         if (dropMessage && (!Features.slayerRngesusOnly.value || rngesus)) {
             drops++;
             lastDrop = line.trim();
+            String target = Features.slayerRngTarget == null ? "" : Features.slayerRngTarget.value.trim();
+            if (!target.isEmpty() && lower.contains(target.toLowerCase(Locale.ROOT))) {
+                targetDrops++;
+                killsSinceTargetDrop = 0;
+                ActivityLog.add("RNG target found: " + target);
+            }
             if (Features.slayerDropAlerts.value) ActivityLog.add("Slayer drop: " + lastDrop);
         }
     }
@@ -81,7 +91,7 @@ public final class SlayerTracker {
         for (Object object : mc.theWorld.loadedEntityList) {
             if (!(object instanceof EntityLivingBase)) continue;
             EntityLivingBase living = (EntityLivingBase) object;
-            if (living == mc.thePlayer || living.isDead) continue;
+            if (living == mc.thePlayer || living instanceof EntityPlayer || living.isDead) continue;
             String name = EnumChatFormatting.getTextWithoutFormattingCodes(living.getDisplayName().getFormattedText());
             if (name == null) continue;
             String lower = name.toLowerCase(Locale.ROOT);
@@ -131,11 +141,17 @@ public final class SlayerTracker {
             lines.add("Drops: " + drops);
             lines.add("Last drop: " + lastDrop);
         }
+        String target = Features.slayerRngTarget == null ? "" : Features.slayerRngTarget.value.trim();
+        if (!target.isEmpty()) {
+            lines.add("RNG target: " + target);
+            lines.add("Kills since target: " + killsSinceTargetDrop + " | Found: " + targetDrops);
+        }
         return lines.toArray(new String[lines.size()]);
     }
 
     public static void reset() {
         boss = ""; bossSeenAt = 0L; lastBossSeen = 0L; drops = 0;
         lastDrop = "None"; health = -1F; maxHealth = -1F;
+        killsSinceTargetDrop = 0; targetDrops = 0;
     }
 }
