@@ -3,7 +3,7 @@ package com.astrea.events;
 import com.astrea.compatibility.FakepixelDetector;
 import com.astrea.core.Features;
 import com.astrea.feature.ActivityLog;
-import com.astrea.feature.SlayerTracker;
+import com.astrea.feature.SlayerTracker;\nimport com.astrea.feature.MiningNotifier;
 import com.astrea.feature.TimerManager;
 import com.astrea.hud.HudRenderer;
 import net.minecraft.client.Minecraft;
@@ -48,6 +48,6 @@ public class TickEvents {
         } else {
             TimerManager.stopAll();
         }
-        SlayerTracker.tick();
+        SlayerTracker.tick();\n        MiningNotifier.tick();
     }
 }
