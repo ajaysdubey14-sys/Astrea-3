@@ -34,7 +34,6 @@ public final class Features {
     public static Setting.Toggle slayerShowDrops;
     public static Setting.Toggle slayerBossAlerts;
     public static Setting.Toggle slayerDropAlerts;
-    public static Setting.Toggle slayerRngesusOnly;
     public static Setting.Slider slayerRange;
 
     private Features() {}
@@ -99,8 +98,6 @@ public final class Features {
                 "Add an activity alert when a Slayer boss is detected", true));
         slayerDropAlerts = slayer.add(new Setting.Toggle("dropAlerts", "Drop alerts",
                 "Add an activity alert when a Slayer drop is detected", true));
-        slayerRngesusOnly = slayer.add(new Setting.Toggle("rngesusOnly", "RNGesus drops only",
-                "Only count chat messages marked as RNGesus drops", false));
         slayerRange = slayer.add(new Setting.Slider("range", "Detection range",
                 "Maximum distance to scan for a Slayer boss", 8, 64, 4, 36));
 
