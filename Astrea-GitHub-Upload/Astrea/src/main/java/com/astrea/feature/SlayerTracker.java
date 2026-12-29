@@ -138,7 +138,7 @@ public final class SlayerTracker {
         }
 
         // The first view establishes a baseline; later server-side GUI updates are measurable.
-        if (sackGuiWasOpen && !sackSnapshot.isEmpty()) {
+        if (!sackSnapshot.isEmpty()) {
             String type = System.currentTimeMillis() - lastSlayerSeenAt <= 120000L
                     ? lastSlayerType : "all";
             for (Map.Entry<String, Integer> entry : current.entrySet()) {
