@@ -1,0 +1,106 @@
+package com.astrea.feature;
+
+import com.astrea.compatibility.FakepixelDetector;
+import com.astrea.core.Features;
+import net.minecraft.client.Minecraft;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraftforge.client.event.ClientChatReceivedEvent;
+
+import java.util.Locale;
+
+/** Lightweight Slayer session tracker. Detection is deliberately limited to Fakepixel SkyBlock. */
+public final class SlayerTracker {
+    private static final String[] BOSSES = {"revenant", "tarantula", "sven", "voidgloom", "inferno"};
+    private static String boss = "";
+    private static long bossSeenAt;
+    private static long lastBossSeen;
+    private static int drops;
+    private static String lastDrop = "None";
+    private static float health = -1F;
+    private static float maxHealth = -1F;
+
+    private SlayerTracker() {}
+
+    public static void onChat(ClientChatReceivedEvent event) {
+        if (event.type == 2 || !FakepixelDetector.onSkyblock() || !Features.slayer.enabled()) return;
+        String line = EnumChatFormatting.getTextWithoutFormattingCodes(event.message.getUnformattedText());
+        if (line == null) return;
+        String lower = line.toLowerCase(Locale.ROOT);
+        if (lower.contains("slayer quest complete") || lower.contains("slayer boss slain")
+                || lower.contains("boss slain") || lower.contains("slayer completed")) {
+            boss = "";
+            health = -1F;
+            lastBossSeen = 0L;
+            ActivityLog.add("Slayer boss defeated");
+        }
+        for (String type : BOSSES) {
+            if ((lower.contains(type) && (lower.contains("spawn") || lower.contains("boss")
+                    || lower.contains("slayer"))) || lower.contains("your slayer boss")) {
+                if (!type.equals(boss)) {
+                    boss = type.substring(0, 1).toUpperCase(Locale.ROOT) + type.substring(1);
+                    bossSeenAt = System.currentTimeMillis();
+                    lastBossSeen = bossSeenAt;
+                    ActivityLog.add(boss + " Slayer detected");
+                }
+                break;
+            }
+        }
+        if (lower.contains("rare drop") || lower.contains("slayer drop") || lower.contains(" rngesus")) {
+            drops++;
+            lastDrop = line.trim();
+            ActivityLog.add("Slayer drop: " + lastDrop);
+        }
+    }
+
+    public static void tick() {
+        if (!Features.slayer.enabled() || !FakepixelDetector.onSkyblock()) {
+            health = -1F;
+            return;
+        }
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.theWorld == null || mc.thePlayer == null) return;
+        EntityLivingBase found = null;
+        double best = 36.0D * 36.0D;
+        for (Object object : mc.theWorld.loadedEntityList) {
+            if (!(object instanceof EntityLivingBase)) continue;
+            EntityLivingBase living = (EntityLivingBase) object;
+            if (living == mc.thePlayer || living.isDead) continue;
+            String name = EnumChatFormatting.getTextWithoutFormattingCodes(living.getDisplayName().getFormattedText());
+            if (name == null) continue;
+            String lower = name.toLowerCase(Locale.ROOT);
+            boolean match = lower.contains("revenant") || lower.contains("tarantula")
+                    || lower.contains("sven") || lower.contains("voidgloom") || lower.contains("inferno");
+            if (!match) continue;
+            double distance = mc.thePlayer.getDistanceSqToEntity((Entity) living);
+            if (distance < best) { best = distance; found = living; }
+        }
+        if (found != null) {
+            String name = EnumChatFormatting.getTextWithoutFormattingCodes(found.getDisplayName().getFormattedText());
+            boss = name == null ? boss : name;
+            if (bossSeenAt == 0L) bossSeenAt = System.currentTimeMillis();
+            lastBossSeen = System.currentTimeMillis();
+            health = found.getHealth();
+            maxHealth = found.getMaxHealth();
+        } else if (lastBossSeen != 0L && System.currentTimeMillis() - lastBossSeen > 5000L) {
+            boss = "";
+            bossSeenAt = 0L;
+            lastBossSeen = 0L;
+            health = -1F;
+        }
+    }
+
+    public static String[] hudLines() {
+        if (!Features.slayer.enabled() || !FakepixelDetector.onSkyblock()) return new String[]{"Slayer: inactive"};
+        if (boss.isEmpty()) return new String[]{"Slayer: waiting for boss", "Drops: " + drops};
+        long seconds = Math.max(0L, (System.currentTimeMillis() - bossSeenAt) / 1000L);
+        String hp = health < 0F ? "Health: scanning" : String.format(Locale.ROOT, "HP: %.0f / %.0f", health, maxHealth);
+        return new String[]{"Slayer: " + boss, hp, "Boss timer: " + seconds + "s", "Drops: " + drops};
+    }
+
+    public static void reset() {
+        boss = ""; bossSeenAt = 0L; lastBossSeen = 0L; drops = 0;
+        lastDrop = "None"; health = -1F; maxHealth = -1F;
+    }
+}
