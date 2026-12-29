@@ -47,7 +47,7 @@ public final class SlayerTracker {
         }
 
         for (String type : BOSSES) {
-            if (!selected(type)) continue;
+            if (!selected(shortName(type))) continue;
             if (lower.contains(type) && (lower.contains("spawn") || lower.contains("boss")
                     || lower.contains("slayer"))) {
                 if (!type.equalsIgnoreCase(boss)) {
