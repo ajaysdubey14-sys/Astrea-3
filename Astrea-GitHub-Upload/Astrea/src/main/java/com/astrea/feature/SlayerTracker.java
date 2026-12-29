@@ -15,7 +15,7 @@ import java.util.Locale;
 
 /** Lightweight, configurable Slayer session tracker for Fakepixel SkyBlock. */
 public final class SlayerTracker {
-    private static final String[] BOSSES = {"revenant", "tarantula", "sven", "voidgloom", "inferno"};
+    private static final String[] BOSSES = {"revenant horror", "tarantula broodfather", "sven packmaster", "voidgloom seraph", "inferno demonlord", "riftstalker bloodfiend"};
     private static String boss = "";
     private static long bossSeenAt;
     private static long lastBossSeen;
@@ -48,8 +48,8 @@ public final class SlayerTracker {
 
         for (String type : BOSSES) {
             if (!selected(type)) continue;
-            if ((lower.contains(type) && (lower.contains("spawn") || lower.contains("boss")
-                    || lower.contains("slayer"))) || lower.contains("your slayer boss")) {
+            if (lower.contains(type) && (lower.contains("spawn") || lower.contains("boss")
+                    || lower.contains("slayer"))) {
                 if (!type.equalsIgnoreCase(boss)) {
                     boss = type.substring(0, 1).toUpperCase(Locale.ROOT) + type.substring(1);
                     bossSeenAt = System.currentTimeMillis();
@@ -61,7 +61,9 @@ public final class SlayerTracker {
         }
 
         boolean rngesus = lower.contains("rngesus");
-        boolean dropMessage = rngesus || lower.contains("rare drop") || lower.contains("slayer drop");
+        boolean dropMessage = rngesus || lower.contains("drop!") || lower.contains("rare drop")
+                || lower.contains("slayer drop") || lower.contains("very rare")
+                || lower.contains("crazy rare") || lower.contains("insane drop");
         if (dropMessage && (!Features.slayerRngesusOnly.value || rngesus)) {
             drops++;
             lastDrop = line.trim();
@@ -88,7 +90,7 @@ public final class SlayerTracker {
             String lower = name.toLowerCase(Locale.ROOT);
             String type = null;
             for (String candidate : BOSSES) {
-                if (lower.contains(candidate) && selected(candidate)) { type = candidate; break; }
+                if (lower.contains(candidate) && selected(shortName(candidate))) { type = shortName(candidate); break; }
             }
             if (type == null) continue;
             double distance = mc.thePlayer.getDistanceSqToEntity((Entity) living);
@@ -107,6 +109,15 @@ public final class SlayerTracker {
             lastBossSeen = 0L;
             health = -1F;
         }
+    }
+
+    private static String shortName(String full) {
+        if (full.startsWith("revenant")) return "revenant";
+        if (full.startsWith("tarantula")) return "tarantula";
+        if (full.startsWith("sven")) return "sven";
+        if (full.startsWith("voidgloom")) return "voidgloom";
+        if (full.startsWith("inferno")) return "inferno";
+        return "riftstalker";
     }
 
     public static String[] hudLines() {
