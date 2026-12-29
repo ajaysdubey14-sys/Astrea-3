@@ -3,6 +3,7 @@ package com.astrea.events;
 import com.astrea.compatibility.FakepixelDetector;
 import com.astrea.core.Features;
 import com.astrea.feature.ActivityLog;
+import com.astrea.feature.SlayerTracker;
 import com.astrea.hud.HudRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
@@ -14,16 +15,13 @@ public class TickEvents {
     private int ticks;
     private final DebugProbe probe = new DebugProbe();
 
-    /** Opens a screen next tick, after the chat screen has closed. */
     public static void open(GuiScreen screen) {
         pending = screen;
     }
 
     @SubscribeEvent
     public void onTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+        if (event.phase != TickEvent.Phase.END) return;
         if (pending != null) {
             Minecraft.getMinecraft().displayGuiScreen(pending);
             pending = null;
@@ -43,5 +41,6 @@ public class TickEvents {
                 }
             }
         }
+        SlayerTracker.tick();
     }
 }
