@@ -213,7 +213,6 @@ public final class SlayerRngMeter {
             lines.add(String.format(Locale.ROOT, "Progress: %,d / %,d XP (%.1f%%)", progress, required, percent));
             long remaining = Math.max(0L, required - progress);
             lines.add(String.format(Locale.ROOT, "XP remaining: %,d", remaining));
-            if (required > 0L) lines.add(String.format(Locale.ROOT, "Required XP for drop: %,d", required));
         } else {
             if (required > 0L) lines.add(String.format(Locale.ROOT, "Required XP for drop: %,d", required));
             lines.add("Progress: reading meter...");
