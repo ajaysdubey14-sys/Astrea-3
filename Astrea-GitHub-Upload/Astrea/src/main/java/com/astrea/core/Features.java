@@ -6,7 +6,6 @@ import com.astrea.feature.Feature;
 import com.astrea.feature.FeatureRegistry;
 import com.astrea.feature.Setting;
 import com.astrea.feature.SlayerTracker;
-import com.astrea.feature.SlayerRngMeter;
 import com.astrea.gui.Theme;
 import com.astrea.hud.HudFeature;
 import net.minecraft.client.Minecraft;
@@ -29,7 +28,6 @@ public final class Features {
     public static Setting.Toggle alertSound;
     public static Setting.Slider alertSeconds;
     public static Feature slayer;
-    public static Feature slayerRngMeter;
     public static Setting.Choice slayerBoss;
     public static Setting.Toggle slayerShowHealth;
     public static Setting.Toggle slayerShowTimer;
@@ -77,8 +75,8 @@ public final class Features {
 
         slayer = REGISTRY.register(new Feature("slayer", "Slayer tracker",
                 "Tracks nearby Slayer bosses, health, fight timer and detected drops",
-                Category.SLAYER, true, true));
-        REGISTRY.register(new HudFeature("slayerHud", "Slayer HUD",
+                Category.SLAYER, true, true).inSection("Tracking"));
+        HudFeature slayerHud = REGISTRY.register(new HudFeature("slayerHud", "Slayer HUD",
                 "Boss name, health, timer and drop count", Category.SLAYER, false, 0.72, 0.18,
                 new HudFeature.Content() {
             public List<String> lines(boolean preview) {
@@ -87,9 +85,8 @@ public final class Features {
                         "Progress: 1,200,000 / 2,500,000 XP") : mergeSlayerLines();
             }
         }));
-        slayerRngMeter = REGISTRY.register(new Feature("slayerRngMeter", "Slayer RNG Meter",
-                "Reads the selected drop and live XP progress from the Slayer RNG Meter menu",
-                Category.SLAYER, true, true));
+        slayerHud.inSection("HUD");
+        slayerHud.textColor.value = "C4B5FD";
         slayerBoss = slayer.add(new Setting.Choice("boss", "Tracked Slayer",
                 "Choose which Slayer boss Astrea tracks", 0,
                 "All", "Revenant", "Tarantula", "Sven", "Voidgloom", "Inferno"));
@@ -122,7 +119,6 @@ public final class Features {
     private static List<String> mergeSlayerLines() {
         List<String> lines = new java.util.ArrayList<String>();
         lines.addAll(Arrays.asList(SlayerTracker.hudLines()));
-        lines.addAll(Arrays.asList(SlayerRngMeter.hudLines()));
         return lines;
     }
 
