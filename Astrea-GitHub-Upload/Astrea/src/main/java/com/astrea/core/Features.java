@@ -24,6 +24,7 @@ public final class Features {
     public static Setting.Toggle debug;
     public static Setting.Slider detectionTicks;
     public static Setting.Choice uiTheme;
+    public static Setting.Choice globalHudSize;
     public static Feature serverAlerts;
     public static Setting.Toggle alertSound;
     public static Setting.Slider alertSeconds;
@@ -56,6 +57,10 @@ public final class Features {
         uiTheme = general.add(new Setting.Choice("theme", "Astrea theme",
                 "Choose the colour palette used by Astrea menus", 0,
                 "Amethyst", "End Dark", "Dark Oak"));
+        globalHudSize = general.add(new Setting.Choice("globalHudSize", "Global HUD size",
+                "Resize the width and height of every ASTREA HUD together", 2,
+                "1 - Smallest", "2 - Small", "3 - Normal", "4 - Large", "5 - Largest"));
+        globalHudSize.section = "HUD";
 
         REGISTRY.register(new HudFeature("watermark", "Watermark", "Astrea name on screen",
                 Category.GENERAL, true, 0.01, 0.01, new HudFeature.Content() {
