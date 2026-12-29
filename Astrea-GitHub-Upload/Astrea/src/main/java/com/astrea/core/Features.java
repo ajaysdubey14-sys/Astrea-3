@@ -6,6 +6,7 @@ import com.astrea.feature.Feature;
 import com.astrea.feature.FeatureRegistry;
 import com.astrea.feature.Setting;
 import com.astrea.feature.SlayerTracker;
+import com.astrea.gui.Theme;
 import com.astrea.hud.HudFeature;
 import net.minecraft.client.Minecraft;
 
@@ -22,6 +23,7 @@ public final class Features {
     public static Setting.Text sidebarTitle;
     public static Setting.Toggle debug;
     public static Setting.Slider detectionTicks;
+    public static Setting.Choice uiTheme;
     public static Feature serverAlerts;
     public static Setting.Toggle alertSound;
     public static Setting.Slider alertSeconds;
@@ -34,10 +36,8 @@ public final class Features {
     public static Setting.Toggle slayerDropAlerts;
     public static Setting.Toggle slayerRngesusOnly;
     public static Setting.Slider slayerRange;
-    public static Setting.Text slayerRngTarget;
 
-    private Features() {
-    }
+    private Features() {}
 
     public static void register() {
         Feature general = REGISTRY.register(new Feature("general", "Server detection",
@@ -48,12 +48,13 @@ public final class Features {
                 "Text in the scoreboard title", "SKYBLOCK"));
         debug = general.add(new Setting.Toggle("debug", "Debug logging",
                 "Write detection events and server chat to the log", false));
+        uiTheme = general.add(new Setting.Choice("theme", "Astrea theme",
+                "Choose the colour palette used by Astrea menus", 0,
+                "Amethyst", "End Dark", "Dark Oak"));
 
         REGISTRY.register(new HudFeature("watermark", "Watermark", "Astrea name on screen",
                 Category.GENERAL, true, 0.01, 0.01, new HudFeature.Content() {
-            public List<String> lines(boolean preview) {
-                return Arrays.asList("ASTREA");
-            }
+            public List<String> lines(boolean preview) { return Arrays.asList("ASTREA"); }
         }));
         REGISTRY.register(new HudFeature("status", "Server status", "Fakepixel and SkyBlock detection",
                 Category.GENERAL, false, 0.01, 0.08, new HudFeature.Content() {
@@ -64,17 +65,12 @@ public final class Features {
         }));
         REGISTRY.register(new HudFeature("fps", "FPS", "Frames per second",
                 Category.GENERAL, false, 0.01, 0.18, new HudFeature.Content() {
-            public List<String> lines(boolean preview) {
-                return Arrays.asList("FPS: " + Minecraft.getDebugFPS());
-            }
+            public List<String> lines(boolean preview) { return Arrays.asList("FPS: " + Minecraft.getDebugFPS()); }
         }));
         REGISTRY.register(new HudFeature("clock", "Clock", "Your computer's time",
                 Category.GENERAL, false, 0.01, 0.25, new HudFeature.Content() {
             private final SimpleDateFormat format = new SimpleDateFormat("HH:mm");
-
-            public List<String> lines(boolean preview) {
-                return Arrays.asList(format.format(new Date()));
-            }
+            public List<String> lines(boolean preview) { return Arrays.asList(format.format(new Date())); }
         }));
 
         slayer = REGISTRY.register(new Feature("slayer", "Slayer tracker",
@@ -88,7 +84,6 @@ public final class Features {
                         "Boss timer: 32s", "Drops: 2") : Arrays.asList(SlayerTracker.hudLines());
             }
         }));
-
         slayerBoss = slayer.add(new Setting.Choice("boss", "Tracked Slayer",
                 "Choose which Slayer boss Astrea tracks", 0,
                 "All", "Revenant", "Tarantula", "Sven", "Voidgloom", "Inferno"));
@@ -106,8 +101,6 @@ public final class Features {
                 "Only count chat messages marked as RNGesus drops", false));
         slayerRange = slayer.add(new Setting.Slider("range", "Detection range",
                 "Maximum distance to scan for a Slayer boss", 8, 64, 4, 36));
-        slayerRngTarget = slayer.add(new Setting.Text("rngTarget", "RNG target item",
-                "Enter the exact item name you want to track (leave blank to disable)", ""));
 
         serverAlerts = REGISTRY.register(new Feature("serverAlerts", "SkyBlock detected alert",
                 "Popup when Fakepixel SkyBlock is detected", Category.NOTIFICATIONS, true, true));
@@ -120,7 +113,5 @@ public final class Features {
                 "20 ticks is one second", 10, 100, 10, 20));
     }
 
-    private static String yesNo(boolean value) {
-        return value ? "yes" : "no";
-    }
+    private static String yesNo(boolean value) { return value ? "yes" : "no"; }
 }
