@@ -3,10 +3,10 @@ package com.astrea.events;
 import com.astrea.compatibility.FakepixelDetector;
 import com.astrea.core.Features;
 import com.astrea.feature.ActivityLog;
-import com.astrea.feature.SlayerTracker;
+import com.astrea.feature.SlayerTracker;\nimport com.astrea.feature.TimerManager;
 import com.astrea.hud.HudRenderer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.GuiScreen;\nimport net.minecraft.client.gui.GuiChat;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
@@ -41,6 +41,6 @@ public class TickEvents {
                 }
             }
         }
-        SlayerTracker.tick();
+        if (Features.timers != null && Features.timers.enabled()) {\n            TimerManager.tick(FakepixelDetector.onSkyblock(), Minecraft.getMinecraft().currentScreen instanceof GuiChat);\n        } else {\n            TimerManager.stopAll();\n        }\n        SlayerTracker.tick();
     }
 }
