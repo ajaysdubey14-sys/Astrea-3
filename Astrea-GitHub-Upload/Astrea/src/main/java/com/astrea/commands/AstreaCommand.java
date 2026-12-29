@@ -71,7 +71,7 @@ public class AstreaCommand extends CommandBase {
             return;
         }
         if (args.length < 2) {
-            ChatUtils.send("Timer commands: /astrea timer start [name], stop <1-5>, reset <1-5>, list");
+            ChatUtils.send("Timer commands: start [name], start <slot>, stop <slot>, resume <slot>, restart <slot|all>, reset <slot>, list");
             return;
         }
         String action = args[1].toLowerCase(java.util.Locale.ROOT);
@@ -81,9 +81,29 @@ public class AstreaCommand extends CommandBase {
                 return;
             }
             String name = args.length > 2 ? join(args, 2) : null;
+            if (args.length > 2) {
+                int requested = parseTimerSlot(args[2]);
+                if (requested > 0 && args.length == 3) {
+                    ChatUtils.send(TimerManager.start(requested) ? "Resumed timer " + requested : "Cannot resume timer " + requested);
+                    return;
+                }
+            }
             int slot = TimerManager.start(name);
             ChatUtils.send(slot < 0 ? "You already have 5 timers. Stop or reset one first."
                     : "Started timer " + slot + (name == null ? "" : ": " + name));
+        } else if (action.equals("resume")) {
+            if (args.length < 3) { ChatUtils.send("Choose a timer slot from 1 to 5"); return; }
+            int slot = parseTimerSlot(args[2]);
+            ChatUtils.send(slot > 0 && TimerManager.start(slot) ? "Resumed timer " + slot : "Cannot resume timer " + args[2]);
+        } else if (action.equals("restart")) {
+            if (args.length < 3) { ChatUtils.send("Choose a timer slot or 'all'"); return; }
+            if ("all".equalsIgnoreCase(args[2])) {
+                for (int i = 1; i <= 5; i++) TimerManager.restart(i);
+                ChatUtils.send("Restarted all existing timers");
+            } else {
+                int slot = parseTimerSlot(args[2]);
+                ChatUtils.send(slot > 0 && TimerManager.restart(slot) ? "Restarted timer " + slot : "No timer in slot " + args[2]);
+            }
         } else if (action.equals("stop") || action.equals("reset")) {
             if (args.length < 3) {
                 ChatUtils.send("Choose a timer slot from 1 to 5");
@@ -101,6 +121,11 @@ public class AstreaCommand extends CommandBase {
         } else {
             ChatUtils.send("Timer commands: /astrea timer start [name], stop <1-5>, reset <1-5>, list");
         }
+    }
+
+    private static int parseTimerSlot(String value) {
+        try { int slot = Integer.parseInt(value); return slot >= 1 && slot <= 5 ? slot : -1; }
+        catch (NumberFormatException e) { return -1; }
     }
 
     private static String join(String[] args, int start) {
