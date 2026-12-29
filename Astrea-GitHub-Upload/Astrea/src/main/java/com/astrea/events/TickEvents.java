@@ -4,13 +4,11 @@ import com.astrea.compatibility.FakepixelDetector;
 import com.astrea.core.Features;
 import com.astrea.feature.ActivityLog;
 import com.astrea.feature.SlayerTracker;
-import com.astrea.feature.MiningNotifier;
 import com.astrea.feature.TimerManager;
 import com.astrea.hud.HudRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiChat;
-import net.minecraftforge.client.event.GuiOpenEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
@@ -21,11 +19,6 @@ public class TickEvents {
 
     public static void open(GuiScreen screen) {
         pending = screen;
-    }
-
-    @SubscribeEvent
-    public void onGuiOpen(GuiOpenEvent event) {
-        MiningNotifier.onGuiOpen(event);
     }
 
     @SubscribeEvent
@@ -56,6 +49,5 @@ public class TickEvents {
             TimerManager.stopAll();
         }
         SlayerTracker.tick();
-        MiningNotifier.tick();
     }
 }
