@@ -10,11 +10,17 @@ public abstract class Setting {
     public final String id;
     public final String name;
     public final String description;
+    public String section = "";
 
     protected Setting(String id, String name, String description) {
         this.id = id;
         this.name = name;
         this.description = description;
+    }
+
+    public Setting inSection(String value) {
+        this.section = value == null ? "" : value;
+        return this;
     }
 
     public abstract JsonElement write();
