@@ -35,6 +35,7 @@ public final class Features {
     public static Setting.Toggle slayerBossAlerts;
     public static Setting.Toggle slayerDropAlerts;
     public static Setting.Slider slayerRange;
+    public static Setting.Toggle slayerAreaOnly;
 
     private Features() {}
 
@@ -80,10 +81,13 @@ public final class Features {
                 new HudFeature.Content() {
             public List<String> lines(boolean preview) {
                 return preview ? Arrays.asList("Slayer: Voidgloom", "HP: 120M / 120M",
-                        "Boss timer: 32s", "RNG drops: 2", "Boss: 12x Revenant Flesh", "Miniboss: 3x Revenant Flesh") : mergeSlayerLines();
+                        "Boss timer: 32s", "RNG drops: 2", "Total item drops: 15", "Last RNG: —") : mergeSlayerLines();
             }
         }));
         slayerHud.inSection("HUD");
+        slayerAreaOnly = slayerHud.add(new Setting.Toggle("areaOnly", "Only show in Slayer areas",
+                "Show the Slayer HUD only in the selected boss's relevant SkyBlock area", true));
+        slayerAreaOnly.section = "Visibility";
         slayerHud.textColor.value = "C4B5FD";
         for (Setting setting : slayerHud.settings()) {
             setting.section = setting.id.equals("x") || setting.id.equals("y") || setting.id.equals("scale")
