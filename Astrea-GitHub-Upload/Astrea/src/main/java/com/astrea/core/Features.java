@@ -34,6 +34,7 @@ public final class Features {
     public static Setting.Toggle slayerDropAlerts;
     public static Setting.Toggle slayerRngesusOnly;
     public static Setting.Slider slayerRange;
+    public static Setting.Text slayerRngTarget;
 
     private Features() {
     }
@@ -105,6 +106,8 @@ public final class Features {
                 "Only count chat messages marked as RNGesus drops", false));
         slayerRange = slayer.add(new Setting.Slider("range", "Detection range",
                 "Maximum distance to scan for a Slayer boss", 8, 64, 4, 36));
+        slayerRngTarget = slayer.add(new Setting.Text("rngTarget", "RNG target item",
+                "Enter the exact item name you want to track (leave blank to disable)", ""));
 
         serverAlerts = REGISTRY.register(new Feature("serverAlerts", "SkyBlock detected alert",
                 "Popup when Fakepixel SkyBlock is detected", Category.NOTIFICATIONS, true, true));
