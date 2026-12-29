@@ -35,7 +35,7 @@ public final class Features {
     public static Setting.Toggle slayerBossAlerts;
     public static Setting.Toggle slayerDropAlerts;
     public static Setting.Slider slayerRange;
-    public static Setting.Toggle slayerAreaOnly;
+    public static Setting.Toggle slayerAreaOnly;\n    public static Feature timers;\n    public static Setting.Toggle timerHideInTab;\n    public static Setting.Toggle timerHideInChat;\n    public static Setting.Toggle timerHideInMenus;\n    public static Setting.Toggle timerStopOnChat;
 
     private Features() {}
 
@@ -115,6 +115,38 @@ public final class Features {
         slayerDropAlerts = slayer.add(new Setting.Toggle("dropAlerts", "RNG drop alerts",
                 "Add an activity alert when an RNG drop is detected", true));
         slayerDropAlerts.section = "RNG Drops";
+
+        timers = REGISTRY.register(new Feature("timers", "Timer manager",
+                "Run up to five independent timers while playing SkyBlock", Category.TIMERS, true, true)
+                .inSection("General"));
+        timerHideInTab = timers.add(new Setting.Toggle("hideInTab", "Hide while player list is open",
+                "Hide the timer HUD while holding Tab", false));
+        timerHideInTab.section = "Visibility";
+        timerHideInChat = timers.add(new Setting.Toggle("hideInChat", "Hide while chat is open",
+                "Hide the timer HUD while typing in chat", false));
+        timerHideInChat.section = "Visibility";
+        timerHideInMenus = timers.add(new Setting.Toggle("hideInMenus", "Hide in menus",
+                "Hide the timer HUD while a menu or GUI is open", true));
+        timerHideInMenus.section = "Visibility";
+        timerStopOnChat = timers.add(new Setting.Toggle("stopOnChat", "Stop timers when chat opens",
+                "Stop and freeze every running timer when chat is opened", false));
+        timerStopOnChat.section = "Timer behaviour";
+
+        HudFeature timerHud = REGISTRY.register(new HudFeature("timerHud", "Timer HUD",
+                "Displays up to five independent timers", Category.TIMERS, true, 0.72, 0.38,
+                new HudFeature.Content() {
+            public List<String> lines(boolean preview) {
+                return com.astrea.feature.TimerManager.hudLines(preview);
+            }
+        }));
+        timerHud.inSection("HUD");
+        timerHud.textColor.value = "FFFFFF";
+        timerHud.background.value = "171322";
+        timerHud.opacity.set(0.7);
+        for (Setting setting : timerHud.settings()) {
+            if (setting.id.equals("x") || setting.id.equals("y") || setting.id.equals("scale")) setting.section = "Position";
+            else setting.section = "Appearance";
+        }
 
         serverAlerts = REGISTRY.register(new Feature("serverAlerts", "SkyBlock detected alert",
                 "Popup when Fakepixel SkyBlock is detected", Category.NOTIFICATIONS, true, true));
