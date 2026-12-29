@@ -4,7 +4,7 @@ import com.astrea.compatibility.FakepixelDetector;
 import com.astrea.core.Features;
 import com.astrea.utils.ChatUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiChest;
+import net.minecraft.client.gui.inventory.GuiChest;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
