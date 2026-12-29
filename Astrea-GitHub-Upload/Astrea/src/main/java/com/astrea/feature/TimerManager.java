@@ -1,5 +1,6 @@
 package com.astrea.feature;
 
+import com.astrea.compatibility.FakepixelDetector;
 import com.astrea.core.Features;
 
 import java.util.ArrayList;
@@ -39,13 +40,13 @@ public final class TimerManager {
     }
 
     public static synchronized boolean start(int slot) {
-        if (!valid(slot) || TIMERS[slot - 1] == null || TIMERS[slot - 1].running) return false;
+        if (!FakepixelDetector.onSkyblock() || !valid(slot) || TIMERS[slot - 1] == null || TIMERS[slot - 1].running) return false;
         TIMERS[slot - 1].resume();
         return true;
     }
 
     public static synchronized boolean restart(int slot) {
-        if (!valid(slot) || TIMERS[slot - 1] == null) return false;
+        if (!FakepixelDetector.onSkyblock() || !valid(slot) || TIMERS[slot - 1] == null) return false;
         TIMERS[slot - 1].restart();
         return true;
     }
