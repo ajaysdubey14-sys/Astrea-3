@@ -4,7 +4,9 @@ import com.astrea.core.AstreaCore;
 import com.astrea.core.Features;
 import com.astrea.events.TickEvents;
 import com.astrea.feature.Category;
-import com.astrea.feature.Feature;\nimport com.astrea.feature.TimerManager;\nimport com.astrea.compatibility.FakepixelDetector;
+import com.astrea.feature.Feature;
+import com.astrea.feature.TimerManager;
+import com.astrea.compatibility.FakepixelDetector;
 import com.astrea.gui.AstreaGUI;
 import com.astrea.hud.HudEditor;
 import com.astrea.utils.ChatUtils;
@@ -45,7 +47,9 @@ public class AstreaCommand extends CommandBase {
             TickEvents.open(new AstreaGUI(Category.DUNGEONS));
         } else if (sub.equals("hud")) {
             TickEvents.open(new HudEditor());
-        } else if (sub.equals("timer")) {\n            timer(sender, args);\n        } else if (sub.equals("reload")) {
+        } else if (sub.equals("timer")) {
+            timer(sender, args);
+        } else if (sub.equals("reload")) {
             AstreaCore.get().config().load();
             ChatUtils.send("Config reloaded");
         } else if (sub.equals("reset")) {
