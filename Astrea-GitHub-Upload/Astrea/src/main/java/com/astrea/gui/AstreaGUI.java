@@ -123,6 +123,8 @@ public class AstreaGUI extends GuiScreen {
             drawAbout(x, y, w);
         } else if (category == Category.TIMERS) {
             drawTimers(x, y, w, mouseX, mouseY);
+        } else if (category == Category.CAPES) {
+            drawCapes(x, y, w);
         } else {
             drawList(featuresForCategory(category), "No features here yet. They arrive in a later phase.",
                     x, y, w, mouseX, mouseY);
@@ -135,7 +137,7 @@ public class AstreaGUI extends GuiScreen {
     }
 
     private void drawSidebar(int mouseX, int mouseY) {
-        Category[] nav = {Category.HOME, Category.GENERAL, Category.SLAYER, Category.MINING, Category.TIMERS,
+        Category[] nav = {Category.HOME, Category.GENERAL, Category.SLAYER, Category.TIMERS, Category.CAPES,
                 Category.HUD_EDITOR, Category.NOTIFICATIONS, Category.PERFORMANCE, Category.ABOUT};
         int step = Math.min(27, Math.max(22, (bottom - top - 48) / nav.length));
         int y = top + 42;
@@ -194,8 +196,8 @@ public class AstreaGUI extends GuiScreen {
             case HOME: return Items.nether_star;
             case GENERAL: return Items.redstone;
             case SLAYER: return Items.diamond_sword;
-            case MINING: return Items.diamond_pickaxe;
             case TIMERS: return Items.clock;
+            case CAPES: return Items.banner;
             case DUNGEONS: return Items.skull;
             case MAP: return Items.filled_map;
             case SECRETS: return Item.getItemFromBlock(Blocks.chest);
@@ -505,6 +507,20 @@ public class AstreaGUI extends GuiScreen {
         button(x + 96, rowY + 2, 90, "Restart all", mouseX, mouseY, new Action() {
             public void run(int mx) { for (int i = 1; i <= 5; i++) com.astrea.feature.TimerManager.restart(i); }
         });
+    }
+
+    private void drawCapes(int x, int y, int w) {
+        drawString(fontRendererObj, "CUSTOM CAPES", x + 2, y + 2, Theme.ACCENT);
+        y += 20;
+        fontRendererObj.drawSplitString("ASTREA cape support is being prepared. Custom cape textures will use PNG files placed in the folder below.", x + 2, y, w - 4, Theme.TEXT);
+        y += 38;
+        drawString(fontRendererObj, "CAPE FOLDER", x + 2, y, Theme.ACCENT);
+        y += 14;
+        fontRendererObj.drawSplitString("config/astrea/capes/", x + 2, y, w - 4, Theme.HIGHLIGHT);
+        y += 26;
+        fontRendererObj.drawSplitString("Use a 64 × 32 or 64 × 64 PNG with transparency. Keep the original PNG; do not zip it. After adding a file, restart Minecraft when cape loading is enabled in a future update.", x + 2, y, w - 4, Theme.TEXT_DIM);
+        y += 52;
+        drawString(fontRendererObj, "Note: this panel does not render or equip capes yet.", x + 2, y, Theme.WARNING);
     }
 
     private void drawAbout(int x, int y, int w) {
