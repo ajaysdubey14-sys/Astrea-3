@@ -60,14 +60,14 @@ public final class SlayerTracker {
             }
         }
 
-        boolean rngesus = lower.contains("rngesus");
-        boolean dropMessage = rngesus || lower.contains("drop!") || lower.contains("rare drop")
-                || lower.contains("slayer drop") || lower.contains("very rare")
-                || lower.contains("crazy rare") || lower.contains("insane drop");
-        if (dropMessage && (!Features.slayerRngesusOnly.value || rngesus)) {
+        // Count only genuine RNG-tier drops. Ordinary "RARE DROP!" messages are
+        // frequent and must not affect the RNG counter or overwrite the last RNG drop.
+        boolean rngDrop = lower.contains("rngesus") || lower.contains("crazy rare")
+                || lower.contains("insane drop");
+        if (rngDrop) {
             drops++;
             lastDrop = line.trim();
-            if (Features.slayerDropAlerts.value) ActivityLog.add("Slayer drop: " + lastDrop);
+            if (Features.slayerDropAlerts.value) ActivityLog.add("Slayer RNG drop: " + lastDrop);
         }
     }
 
