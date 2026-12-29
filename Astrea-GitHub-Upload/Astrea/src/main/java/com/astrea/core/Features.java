@@ -5,6 +5,7 @@ import com.astrea.feature.Category;
 import com.astrea.feature.Feature;
 import com.astrea.feature.FeatureRegistry;
 import com.astrea.feature.Setting;
+import com.astrea.feature.SlayerTracker;
 import com.astrea.hud.HudFeature;
 import net.minecraft.client.Minecraft;
 
@@ -24,6 +25,7 @@ public final class Features {
     public static Feature serverAlerts;
     public static Setting.Toggle alertSound;
     public static Setting.Slider alertSeconds;
+    public static Feature slayer;
 
     private Features() {
     }
@@ -63,6 +65,18 @@ public final class Features {
 
             public List<String> lines(boolean preview) {
                 return Arrays.asList(format.format(new Date()));
+            }
+        }));
+
+        slayer = REGISTRY.register(new Feature("slayer", "Slayer tracker",
+                "Tracks nearby Slayer bosses, health, fight timer and detected drops",
+                Category.SLAYER, true, true));
+        REGISTRY.register(new HudFeature("slayerHud", "Slayer HUD",
+                "Boss name, health, timer and drop count", Category.SLAYER, false, 0.72, 0.18,
+                new HudFeature.Content() {
+            public List<String> lines(boolean preview) {
+                return preview ? Arrays.asList("Slayer: Voidgloom", "HP: 120M / 120M",
+                        "Boss timer: 32s", "Drops: 2") : Arrays.asList(SlayerTracker.hudLines());
             }
         }));
 
