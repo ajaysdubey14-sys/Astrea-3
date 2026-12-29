@@ -148,8 +148,9 @@ public final class SlayerTracker {
 
         // The first view establishes a baseline; later server-side GUI updates are measurable.
         if (!sackSnapshot.isEmpty()) {
-            String type = System.currentTimeMillis() - lastSlayerSeenAt <= 120000L
-                    ? lastSlayerType : "all";
+            String areaType = currentAreaType();
+            String type = areaType != null ? areaType : (System.currentTimeMillis() - lastSlayerSeenAt <= 120000L
+                    ? lastSlayerType : "all");
             for (Map.Entry<String, Integer> entry : current.entrySet()) {
                 int previous = sackSnapshot.containsKey(entry.getKey()) ? sackSnapshot.get(entry.getKey()) : 0;
                 int gained = entry.getValue() - previous;
@@ -245,6 +246,7 @@ public final class SlayerTracker {
         if (mc.theWorld == null || mc.thePlayer == null) return;
         scanOpenSackGui(mc);
         EntityLivingBase found = null;
+        String foundType = null;
         double range = Features.slayerRange == null ? 36.0D : Features.slayerRange.get();
         double best = range * range;
         for (Object object : mc.theWorld.loadedEntityList) {
@@ -260,14 +262,14 @@ public final class SlayerTracker {
             }
             if (type == null) continue;
             double distance = mc.thePlayer.getDistanceSqToEntity((Entity) living);
-            if (distance < best) { best = distance; found = living; }
+            if (distance < best) { best = distance; found = living; foundType = type; }
         }
         if (found != null) {
             String name = EnumChatFormatting.getTextWithoutFormattingCodes(found.getDisplayName().getFormattedText());
             boss = name == null ? boss : name;
             if (bossSeenAt == 0L) bossSeenAt = System.currentTimeMillis();
             lastBossSeen = System.currentTimeMillis();
-            lastSlayerType = type;
+            lastSlayerType = foundType;
             lastSlayerSeenAt = lastBossSeen;
             health = found.getHealth();
             maxHealth = found.getMaxHealth();
