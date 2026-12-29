@@ -523,8 +523,7 @@ public class AstreaGUI extends GuiScreen {
         drawString(fontRendererObj, "THE DEVELOPER", x + 2, y, Theme.ACCENT);
         y += 12;
         fontRendererObj.drawSplitString(
-                "Created and developed by the person behind ASTREA. "
-                + "Minecraft IGN: [aayush2421].",
+                "Created and developed by Tsundere (aayush2421).",
                 x + 2, y, w - 4, Theme.TEXT);
         y += 27;
 
