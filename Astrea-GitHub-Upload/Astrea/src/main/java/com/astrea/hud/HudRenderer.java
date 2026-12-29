@@ -32,6 +32,7 @@ public class HudRenderer {
 
     @SubscribeEvent
     public void onOverlay(RenderGameOverlayEvent.Post event) {
+        Theme.apply();
         Minecraft mc = Minecraft.getMinecraft();
         if (event.type != RenderGameOverlayEvent.ElementType.TEXT || mc.currentScreen instanceof HudEditor) {
             return;
