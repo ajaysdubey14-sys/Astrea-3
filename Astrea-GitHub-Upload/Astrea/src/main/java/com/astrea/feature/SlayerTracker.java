@@ -47,7 +47,7 @@ public final class SlayerTracker {
                 break;
             }
         }
-        if (lower.contains("rare drop") || lower.contains("slayer drop") || lower.contains(" rngesus")) {
+        if (lower.contains("rare drop") || lower.contains("slayer drop") || lower.contains("rngesus")) {
             drops++;
             lastDrop = line.trim();
             ActivityLog.add("Slayer drop: " + lastDrop);
@@ -93,10 +93,10 @@ public final class SlayerTracker {
 
     public static String[] hudLines() {
         if (!Features.slayer.enabled() || !FakepixelDetector.onSkyblock()) return new String[]{"Slayer: inactive"};
-        if (boss.isEmpty()) return new String[]{"Slayer: waiting for boss", "Drops: " + drops};
+        if (boss.isEmpty()) return new String[]{"Slayer: waiting for boss", "Drops: " + drops, "Last drop: " + lastDrop};
         long seconds = Math.max(0L, (System.currentTimeMillis() - bossSeenAt) / 1000L);
         String hp = health < 0F ? "Health: scanning" : String.format(Locale.ROOT, "HP: %.0f / %.0f", health, maxHealth);
-        return new String[]{"Slayer: " + boss, hp, "Boss timer: " + seconds + "s", "Drops: " + drops};
+        return new String[]{"Slayer: " + boss, hp, "Boss timer: " + seconds + "s", "Drops: " + drops, "Last drop: " + lastDrop};
     }
 
     public static void reset() {
