@@ -44,6 +44,7 @@ public class HudRenderer {
             if (f instanceof HudFeature && f.enabled() && !failed.contains(f.id)) {
                 try {
                     if ("timerHud".equals(f.id)) {
+                        if (com.astrea.feature.TimerManager.hudLines(false).length == 0) continue;
                         if (Features.timerHideInTab != null && Features.timerHideInTab.value && Keyboard.isKeyDown(Keyboard.KEY_TAB)) continue;
                         if (Features.timerHideInChat != null && Features.timerHideInChat.value && mc.currentScreen instanceof GuiChat) continue;
                         if (Features.timerHideInMenus != null && Features.timerHideInMenus.value
