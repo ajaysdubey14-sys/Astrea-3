@@ -3,10 +3,6 @@ package com.astrea.feature;
 import com.astrea.compatibility.FakepixelDetector;
 import com.astrea.core.Features;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.inventory.GuiChest;
-import net.minecraft.inventory.ContainerChest;
-import net.minecraft.inventory.IInventory;
-import net.minecraft.item.ItemStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -18,8 +14,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /** Lightweight, configurable Slayer session tracker for Fakepixel SkyBlock. */
 public final class SlayerTracker {
@@ -31,17 +25,10 @@ public final class SlayerTracker {
     private static String lastDrop = "None";
     private static float health = -1F;
     private static float maxHealth = -1F;
-    private static final Map<String, Map<String, Integer>> bossDrops = new LinkedHashMap<String, Map<String, Integer>>();
-    private static final Map<String, Map<String, Integer>> minibossDrops = new LinkedHashMap<String, Map<String, Integer>>();
     private static final Map<String, Integer> rngCounts = new LinkedHashMap<String, Integer>();
     private static final Map<String, String> lastRngDrops = new LinkedHashMap<String, String>();
-    private static final Pattern DROP_ITEM = Pattern.compile("(?i)\\((?:(\\d+)\\s*x\\s*)?([^()]+?)\\)");
-    private static long minibossDropUntil;
-    private static long bossDropUntil;
     private static String lastSlayerType = "revenant";
     private static long lastSlayerSeenAt;
-    private static final Map<String, Integer> sackSnapshot = new LinkedHashMap<String, Integer>();
-    private static boolean sackGuiWasOpen;
 
     private SlayerTracker() {}
 
@@ -57,39 +44,12 @@ public final class SlayerTracker {
         if (line == null) return;
         String lower = line.toLowerCase(Locale.ROOT);
 
-        if (lower.contains("you received kill credit for assisting on a slayer miniboss")
-                || lower.contains("miniboss slain") || lower.contains("slayer miniboss slain")) {
-            minibossDropUntil = System.currentTimeMillis() + 12000L;
-        }
-
         if (lower.contains("slayer quest complete") || lower.contains("slayer boss slain")
                 || lower.contains("boss slain") || lower.contains("slayer completed")) {
             if (!boss.isEmpty()) ActivityLog.add(boss + " defeated");
-            bossDropUntil = System.currentTimeMillis() + 12000L;
             boss = "";
             health = -1F;
             lastBossSeen = 0L;
-        }
-
-        // Count item announcements separately for boss and miniboss rewards.
-        if (lower.contains("rare drop!") || lower.contains("crazy rare drop!")
-                || lower.contains("slayer drop!")) {
-            Matcher itemMatcher = DROP_ITEM.matcher(line);
-            if (itemMatcher.find()) {
-                int amount = 1;
-                try {
-                    if (itemMatcher.group(1) != null) amount = Math.max(1, Integer.parseInt(itemMatcher.group(1)));
-                } catch (NumberFormatException ignored) {}
-                String item = itemMatcher.group(2).trim();
-                if (!item.isEmpty()) {
-                    boolean fromMiniboss = System.currentTimeMillis() <= minibossDropUntil;
-                    boolean fromBoss = !fromMiniboss && (System.currentTimeMillis() <= bossDropUntil || !boss.isEmpty());
-                    String type = currentAreaType();
-                    if (type == null) type = lastSlayerType;
-                    if (fromMiniboss) addDrop(minibossDrops, type, item, amount);
-                    else if (fromBoss) addDrop(bossDrops, type, item, amount);
-                }
-            }
         }
 
         for (String type : BOSSES) {
@@ -124,55 +84,7 @@ public final class SlayerTracker {
         }
     }
 
-    /** Reads sack contents from the client-side chest GUI and counts positive quantity changes. */
-    private static void scanOpenSackGui(Minecraft mc) {
-        if (!(mc.currentScreen instanceof GuiChest)) {
-            sackGuiWasOpen = false;
-            return;
-        }
-        GuiChest gui = (GuiChest) mc.currentScreen;
-        IInventory lowerInventory = ((ContainerChest) gui.inventorySlots).getLowerChestInventory();
-        String title = EnumChatFormatting.getTextWithoutFormattingCodes(
-                lowerInventory.getDisplayName().getUnformattedText());
-        if (title == null || !title.toLowerCase(Locale.ROOT).contains("sack")) {
-            sackGuiWasOpen = false;
-            return;
-        }
 
-        Map<String, Integer> current = new LinkedHashMap<String, Integer>();
-        for (int i = 0; i < lowerInventory.getSizeInventory(); i++) {
-            ItemStack stack = lowerInventory.getStackInSlot(i);
-            if (stack == null) continue;
-            String item = EnumChatFormatting.getTextWithoutFormattingCodes(stack.getDisplayName());
-            if (item == null || !isKnownSlayerDrop("all", item)) continue;
-            Integer old = current.get(item);
-            current.put(item, (old == null ? 0 : old) + stack.stackSize);
-        }
-
-        // The first view establishes a baseline; later server-side GUI updates are measurable.
-        if (!sackSnapshot.isEmpty()) {
-            String areaType = currentAreaType();
-            String type = areaType != null ? areaType : (System.currentTimeMillis() - lastSlayerSeenAt <= 120000L
-                    ? lastSlayerType : "all");
-            for (Map.Entry<String, Integer> entry : current.entrySet()) {
-                int previous = sackSnapshot.containsKey(entry.getKey()) ? sackSnapshot.get(entry.getKey()) : 0;
-                int gained = entry.getValue() - previous;
-                if (gained > 0 && isKnownSlayerDrop(type, entry.getKey())) {
-                    addDrop(bossDrops, type, entry.getKey(), gained);
-                }
-            }
-        }
-        sackSnapshot.clear();
-        sackSnapshot.putAll(current);
-        sackGuiWasOpen = true;
-    }
-
-    private static int parseAmount(String value) {
-        try { return Integer.parseInt(value.replace(",", "")); }
-        catch (NumberFormatException ignored) { return 0; }
-    }
-
-    private static String activeSlayerType() {
         String active = boss.toLowerCase(Locale.ROOT);
         if (active.contains("revenant")) return "revenant";
         if (active.contains("tarantula")) return "tarantula";
@@ -184,39 +96,7 @@ public final class SlayerTracker {
         return Features.slayerBoss.get().toLowerCase(Locale.ROOT);
     }
 
-    private static boolean isKnownSlayerDrop(String type, String item) {
-        String name = item.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9 ]", "").trim();
-        String[] revenant = {"revenant flesh", "foul flesh", "undead catalyst", "revenant catalyst", "pestilence rune", "beheaded horror", "revenant viscera", "smite vi", "scythe blade", "wither catalyst"};
-        String[] tarantula = {"toxic arrow poison", "spider catalyst", "fly swatter", "digested mosquito", "tarantula silk", "bite rune", "webbed", "tоксic arrow poison"};
-        String[] sven = {"wolf tooth", "hamster wheel", "spirit rune", "red claw egg", "couture rune", "grizzly bait", "critical vi", "overflux capacitor", "packmaster tooth"};
-        String[] voidgloom = {"null atom", "summoning eye", "ender artifact", "ender relic", "judgement core", "exceedingly rare ender artifact", "emanate", "null ovoid", "twilight arrow poison"};
-        String[] inferno = {"derelict ash", "gabagool", "crude gabagool", "distillate", "reaper pepper", "scorched books", "vertex", "apex", "inferno minion"};
-        String[][] lists = {revenant, tarantula, sven, voidgloom, inferno};
-        String[] types = {"revenant", "tarantula", "sven", "voidgloom", "inferno"};
-        for (int i = 0; i < lists.length; i++) {
-            if (!type.equals("all") && !type.equals(types[i])) continue;
-            for (String possible : lists[i]) if (name.equals(possible)) return true;
-        }
-        return false;
-    }
 
-    private static void addDrop(Map<String, Map<String, Integer>> target, String type, String item, int amount) {
-        Map<String, Integer> items = target.get(type);
-        if (items == null) { items = new LinkedHashMap<String, Integer>(); target.put(type, items); }
-        Integer old = items.get(item);
-        items.put(item, (old == null ? 0 : old) + amount);
-    }
-
-    private static int totalItemDrops(String type) {
-        int total = 0;
-        Map<String, Integer> bossItems = bossDrops.get(type);
-        Map<String, Integer> miniItems = minibossDrops.get(type);
-        if (bossItems != null) for (Integer amount : bossItems.values()) total += amount;
-        if (miniItems != null) for (Integer amount : miniItems.values()) total += amount;
-        return total;
-    }
-
-    private static String currentAreaType() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.theWorld == null || mc.thePlayer == null) return null;
         net.minecraft.scoreboard.Scoreboard scoreboard = mc.theWorld.getScoreboard();
@@ -247,7 +127,6 @@ public final class SlayerTracker {
         }
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.theWorld == null || mc.thePlayer == null) return;
-        scanOpenSackGui(mc);
         EntityLivingBase found = null;
         String foundType = null;
         double range = Features.slayerRange == null ? 36.0D : Features.slayerRange.get();
@@ -322,7 +201,6 @@ public final class SlayerTracker {
             Integer rng = rngCounts.get(type);
             String last = lastRngDrops.get(type);
             lines.add("RNG drops: " + (rng == null ? 0 : rng));
-            lines.add("Total item drops: " + totalItemDrops(type));
             lines.add("Last RNG: " + (last == null ? "None" : last));
         }
         return lines.toArray(new String[lines.size()]);
@@ -331,8 +209,6 @@ public final class SlayerTracker {
     public static void reset() {
         boss = ""; bossSeenAt = 0L; lastBossSeen = 0L; drops = 0;
         lastDrop = "None"; health = -1F; maxHealth = -1F;
-        bossDrops.clear(); minibossDrops.clear(); rngCounts.clear(); lastRngDrops.clear(); sackSnapshot.clear();
-        minibossDropUntil = 0L; bossDropUntil = 0L;
-        lastSlayerType = "all"; lastSlayerSeenAt = 0L; sackGuiWasOpen = false;
+
     }
 }
