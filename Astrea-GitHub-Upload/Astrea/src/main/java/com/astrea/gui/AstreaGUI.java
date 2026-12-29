@@ -131,7 +131,7 @@ public class AstreaGUI extends GuiScreen {
     }
 
     private void drawSidebar(int mouseX, int mouseY) {
-        Category[] nav = {Category.HOME, Category.GENERAL, Category.SLAYER, Category.TIMERS,
+        Category[] nav = {Category.HOME, Category.GENERAL, Category.SLAYER, Category.MINING, Category.TIMERS,
                 Category.HUD_EDITOR, Category.NOTIFICATIONS, Category.PERFORMANCE, Category.ABOUT};
         int step = Math.min(18, (bottom - top - 26) / nav.length);
         int y = top + 24;
@@ -188,6 +188,7 @@ public class AstreaGUI extends GuiScreen {
             case HOME: return Items.nether_star;
             case GENERAL: return Items.redstone;
             case SLAYER: return Items.diamond_sword;
+            case MINING: return Items.diamond_pickaxe;
             case TIMERS: return Items.clock;
             case DUNGEONS: return Items.skull;
             case MAP: return Items.filled_map;
