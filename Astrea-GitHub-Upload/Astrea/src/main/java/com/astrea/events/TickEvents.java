@@ -4,7 +4,6 @@ import com.astrea.compatibility.FakepixelDetector;
 import com.astrea.core.Features;
 import com.astrea.feature.ActivityLog;
 import com.astrea.feature.SlayerTracker;
-import com.astrea.feature.SlayerRngMeter;
 import com.astrea.hud.HudRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
@@ -43,6 +42,5 @@ public class TickEvents {
             }
         }
         SlayerTracker.tick();
-        SlayerRngMeter.tick();
     }
 }
