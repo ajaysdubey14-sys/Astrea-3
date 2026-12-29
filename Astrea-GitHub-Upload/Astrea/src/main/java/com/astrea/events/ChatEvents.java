@@ -3,6 +3,7 @@ package com.astrea.events;
 import com.astrea.compatibility.FakepixelDetector;
 import com.astrea.core.AstreaCore;
 import com.astrea.feature.SlayerTracker;
+import com.astrea.feature.MiningNotifier;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.client.event.ClientChatReceivedEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -15,6 +16,7 @@ public class ChatEvents {
             AstreaCore.get().debug("chat: " + EnumChatFormatting.getTextWithoutFormattingCodes(
                     event.message.getUnformattedText()));
             SlayerTracker.onChat(event);
+            MiningNotifier.onChat(event);
         }
     }
 }
