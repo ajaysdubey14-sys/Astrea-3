@@ -2,6 +2,7 @@ package com.astrea.events;
 
 import com.astrea.compatibility.FakepixelDetector;
 import com.astrea.core.AstreaCore;
+import com.astrea.feature.SlayerTracker;
 import com.astrea.hud.HudRenderer;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -17,7 +18,6 @@ public class WorldEvents {
 
     @SubscribeEvent
     public void onUnload(WorldEvent.Unload event) {
-        // Singleplayer also unloads server worlds on another thread; ignore those.
         if (event.world.isRemote) {
             AstreaCore.get().debug("world unloaded");
             cleanUp();
@@ -26,12 +26,13 @@ public class WorldEvents {
 
     @SubscribeEvent
     public void onDisconnect(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
-        // Runs on the network thread, so only reset simple flags here.
         FakepixelDetector.reset();
+        SlayerTracker.reset();
     }
 
     private void cleanUp() {
         FakepixelDetector.reset();
+        SlayerTracker.reset();
         HudRenderer.clearToast();
         AstreaCore.get().config().saveIfDirty();
     }
