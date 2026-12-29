@@ -27,6 +27,9 @@ import java.util.List;
 
 public class AstreaGUI extends GuiScreen {
     private static final ResourceLocation LOGO = new ResourceLocation(Astrea.MODID, "logo.png");
+    private static final ResourceLocation MARIN_CAPE = new ResourceLocation(Astrea.MODID, "textures/capes/marin.png");
+    private static final ResourceLocation REZE_CAPE = new ResourceLocation(Astrea.MODID, "textures/capes/reze.png");
+    private int selectedCape = 0;
     private static final String[] SWATCHES = {"FFFFFF", "A78BFA", "69D9A5", "F3C969", "F17486", "111019"};
     private static final int ROW = 22;
 
@@ -510,17 +513,48 @@ public class AstreaGUI extends GuiScreen {
     }
 
     private void drawCapes(int x, int y, int w) {
-        drawString(fontRendererObj, "CUSTOM CAPES", x + 2, y + 2, Theme.ACCENT);
-        y += 20;
-        fontRendererObj.drawSplitString("ASTREA cape support is being prepared. Custom cape textures will use PNG files placed in the folder below.", x + 2, y, w - 4, Theme.TEXT);
-        y += 38;
-        drawString(fontRendererObj, "CAPE FOLDER", x + 2, y, Theme.ACCENT);
+        drawString(fontRendererObj, "ASTREA CAPE COLLECTION", x + 2, y + 2, Theme.ACCENT);
+        drawString(fontRendererObj, "Original designs · preview gallery", x + 2, y + 14, Theme.TEXT_DIM);
+        y += 31;
+
+        int gap = 10;
+        int cardW = (w - gap) / 2;
+        int cardH = Math.min(190, bottom - y - 42);
+        cardH = Math.max(150, cardH);
+        drawCapeCard(x, y, cardW, cardH, MARIN_CAPE, "MARIN", "Pink · bow · sakura",
+                selectedCape == 1, 1);
+        drawCapeCard(x + cardW + gap, y, cardW, cardH, REZE_CAPE, "REZE", "Midnight · lily · violet",
+                selectedCape == 2, 2);
+
+        y += cardH + 10;
+        drawString(fontRendererObj, selectedCape == 1 ? "Selected: Marin" :
+                selectedCape == 2 ? "Selected: Reze" : "Select a cape to preview its details",
+                x + 2, y, Theme.HIGHLIGHT);
         y += 14;
-        fontRendererObj.drawSplitString("config/astrea/capes/", x + 2, y, w - 4, Theme.HIGHLIGHT);
-        y += 26;
-        fontRendererObj.drawSplitString("Use a 64 × 32 or 64 × 64 PNG with transparency. Keep the original PNG; do not zip it. After adding a file, restart Minecraft when cape loading is enabled in a future update.", x + 2, y, w - 4, Theme.TEXT_DIM);
-        y += 52;
-        drawString(fontRendererObj, "Note: this panel does not render or equip capes yet.", x + 2, y, Theme.WARNING);
+        fontRendererObj.drawSplitString(
+                "Preview only for now — wearing capes and sharing them between ASTREA users are not connected yet.",
+                x + 2, y, w - 4, Theme.TEXT_DIM);
+    }
+
+    private void drawCapeCard(int x, int y, int w, int h, ResourceLocation texture,
+                              String name, String subtitle, boolean selected, final int capeId) {
+        drawRect(x, y, x + w, y + h, selected ? 0xFF302840 : Theme.PANEL);
+        drawRect(x, y, x + w, y + 2, selected ? Theme.ACCENT : 0xFF393344);
+        int imageW = Math.min(64, w - 16);
+        int imageH = Math.min(128, h - 38);
+        int imageX = x + (w - imageW) / 2;
+        int imageY = y + 8;
+        GlStateManager.color(1F, 1F, 1F, 1F);
+        GlStateManager.enableBlend();
+        mc.getTextureManager().bindTexture(texture);
+        drawModalRectWithCustomSizedTexture(imageX, imageY, 0, 0, imageW, imageH, 64, 128);
+        GlStateManager.disableBlend();
+        drawCenteredString(fontRendererObj, name, x + w / 2, y + h - 24, Theme.HIGHLIGHT);
+        drawCenteredString(fontRendererObj, subtitle, x + w / 2, y + h - 13, Theme.TEXT_DIM);
+        if (selected) drawRect(x + 5, y + 5, x + 7, y + h - 5, Theme.ACCENT);
+        hits.add(new Hit(x, y, w, h, new Action() {
+            public void run(int mx) { selectedCape = capeId; }
+        }));
     }
 
     private void drawAbout(int x, int y, int w) {
