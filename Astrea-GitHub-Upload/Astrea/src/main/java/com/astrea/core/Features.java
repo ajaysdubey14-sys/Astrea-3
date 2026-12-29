@@ -146,7 +146,7 @@ public final class Features {
                 "Displays up to five independent timers", Category.TIMERS, true, 0.72, 0.38,
                 new HudFeature.Content() {
             public List<String> lines(boolean preview) {
-                return com.astrea.feature.TimerManager.hudLines(preview);
+                return Arrays.asList(com.astrea.feature.TimerManager.hudLines(preview));
             }
         }));
         timerHud.inSection("HUD");
