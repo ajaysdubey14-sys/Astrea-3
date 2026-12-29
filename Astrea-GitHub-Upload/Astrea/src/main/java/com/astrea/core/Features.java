@@ -43,8 +43,6 @@ public final class Features {
     public static Setting.Slider rngRevealVolume;
     public static Setting.Slider slayerRange;
     public static Setting.Toggle slayerAreaOnly;
-    public static Feature mining;
-    public static Setting.Toggle skyMallNotifier;
     public static Feature timers;
     public static Setting.Toggle timerHideInTab;
     public static Setting.Toggle timerHideInChat;
@@ -145,12 +143,6 @@ public final class Features {
         rngRevealSize.section = "RNG Reveal";
         rngRevealVolume = slayer.add(new Setting.Slider("rngRevealVolume", "Sound volume", "Volume of the reveal sound", 0.0, 1.0, 0.05, 0.7));
         rngRevealVolume.section = "RNG Reveal";
-
-        mining = REGISTRY.register(new Feature("mining", "Mining",
-                "Mining quality-of-life features", Category.MINING, true, true).inSection("General"));
-        skyMallNotifier = mining.add(new Setting.Toggle("skyMallNotifier", "Sky Mall perk notifier",
-                "Automatically check HOTM and announce the active Sky Mall buff when it changes", true));
-        skyMallNotifier.section = "Sky Mall";
 
         timers = REGISTRY.register(new Feature("timers", "Timer manager",
                 "Run up to five independent timers while playing SkyBlock", Category.TIMERS, true, true)
