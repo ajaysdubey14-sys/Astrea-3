@@ -497,9 +497,41 @@ public class AstreaGUI extends GuiScreen {
     }
 
     private void drawAbout(int x, int y, int w) {
-        fontRendererObj.drawSplitString("Astrea v" + Astrea.VERSION + " for Forge 1.8.9. Slayer and Dungeon "
-                + "utilities for Fakepixel SkyBlock. Phase 2: menu and HUD. Check the server's rules before "
-                + "using any mod on it.", x, y + 4, w, Theme.TEXT_DIM);
+        drawString(fontRendererObj, "ASTREA  /  ABOUT", x + 2, y + 2, Theme.ACCENT);
+        drawString(fontRendererObj, "v" + Astrea.VERSION + "  •  Forge 1.8.9", x + 2, y + 14, Theme.TEXT_DIM);
+        y += 30;
+
+        drawString(fontRendererObj, "BUILT FOR THE GRIND. DESIGNED BEYOND IT.", x + 2, y, Theme.HIGHLIGHT);
+        y += 13;
+        fontRendererObj.drawSplitString(
+                "ASTREA is a feature-rich quality-of-life mod made for Fakepixel SkyBlock. "
+                + "It brings useful tools into one clean, configurable interface instead of making "
+                + "you juggle a pile of separate overlays and commands.",
+                x + 2, y, w - 4, Theme.TEXT);
+        y += 48;
+
+        drawString(fontRendererObj, "WHAT'S INSIDE", x + 2, y, Theme.ACCENT);
+        y += 12;
+        fontRendererObj.drawSplitString(
+                "Slayer tracking and HUDs, multi-timers, draggable HUD elements, global sizing, "
+                + "colour and opacity controls, notifications, and more features as ASTREA grows. "
+                + "The Dungeons systems are being kept in the project while their player-facing "
+                + "section is temporarily hidden.",
+                x + 2, y, w - 4, Theme.TEXT);
+        y += 48;
+
+        drawString(fontRendererObj, "THE DEVELOPER", x + 2, y, Theme.ACCENT);
+        y += 12;
+        fontRendererObj.drawSplitString(
+                "Created and developed by the person behind ASTREA. "
+                + "Minecraft IGN: [aayush2421].",
+                x + 2, y, w - 4, Theme.TEXT);
+        y += 27;
+
+        fontRendererObj.drawSplitString(
+                "And no, I didn't spend all this time polishing it just to hear you call it mid. "
+                + "So use the settings, explore the features, and enjoy it... b-baka.",
+                x + 2, y, w - 4, Theme.HIGHLIGHT);
     }
 
     private void button(int x, int y, int w, String label, int mouseX, int mouseY, Action action) {
