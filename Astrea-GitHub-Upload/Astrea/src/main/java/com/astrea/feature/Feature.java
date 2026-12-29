@@ -9,6 +9,7 @@ public class Feature {
     public final String description;
     public final Category category;
     public final boolean toggleable;
+    public String section = "";
     private final boolean enabledByDefault;
     private boolean enabled;
     private final List<Setting> settings = new ArrayList<Setting>();
@@ -22,6 +23,11 @@ public class Feature {
         this.toggleable = toggleable;
         this.enabledByDefault = enabledByDefault;
         this.enabled = enabledByDefault;
+    }
+
+    public Feature inSection(String value) {
+        this.section = value == null ? "" : value;
+        return this;
     }
 
     public <T extends Setting> T add(T setting) {
