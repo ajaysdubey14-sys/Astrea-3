@@ -8,9 +8,11 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.client.event.ClientChatReceivedEvent;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
-/** Lightweight Slayer session tracker. Detection is deliberately limited to Fakepixel SkyBlock. */
+/** Lightweight, configurable Slayer session tracker for Fakepixel SkyBlock. */
 public final class SlayerTracker {
     private static final String[] BOSSES = {"revenant", "tarantula", "sven", "voidgloom", "inferno"};
     private static String boss = "";
@@ -23,34 +25,46 @@ public final class SlayerTracker {
 
     private SlayerTracker() {}
 
+    private static boolean selected(String type) {
+        if (Features.slayerBoss == null) return true;
+        String choice = Features.slayerBoss.get().toLowerCase(Locale.ROOT);
+        return choice.equals("all") || choice.equals(type);
+    }
+
     public static void onChat(ClientChatReceivedEvent event) {
         if (event.type == 2 || !FakepixelDetector.onSkyblock() || !Features.slayer.enabled()) return;
         String line = EnumChatFormatting.getTextWithoutFormattingCodes(event.message.getUnformattedText());
         if (line == null) return;
         String lower = line.toLowerCase(Locale.ROOT);
+
         if (lower.contains("slayer quest complete") || lower.contains("slayer boss slain")
                 || lower.contains("boss slain") || lower.contains("slayer completed")) {
+            if (!boss.isEmpty()) ActivityLog.add(boss + " defeated");
             boss = "";
             health = -1F;
             lastBossSeen = 0L;
-            ActivityLog.add("Slayer boss defeated");
         }
+
         for (String type : BOSSES) {
+            if (!selected(type)) continue;
             if ((lower.contains(type) && (lower.contains("spawn") || lower.contains("boss")
                     || lower.contains("slayer"))) || lower.contains("your slayer boss")) {
-                if (!type.equals(boss)) {
+                if (!type.equalsIgnoreCase(boss)) {
                     boss = type.substring(0, 1).toUpperCase(Locale.ROOT) + type.substring(1);
                     bossSeenAt = System.currentTimeMillis();
                     lastBossSeen = bossSeenAt;
-                    ActivityLog.add(boss + " Slayer detected");
+                    if (Features.slayerBossAlerts.value) ActivityLog.add(boss + " Slayer detected");
                 }
                 break;
             }
         }
-        if (lower.contains("rare drop") || lower.contains("slayer drop") || lower.contains("rngesus")) {
+
+        boolean rngesus = lower.contains("rngesus");
+        boolean dropMessage = rngesus || lower.contains("rare drop") || lower.contains("slayer drop");
+        if (dropMessage && (!Features.slayerRngesusOnly.value || rngesus)) {
             drops++;
             lastDrop = line.trim();
-            ActivityLog.add("Slayer drop: " + lastDrop);
+            if (Features.slayerDropAlerts.value) ActivityLog.add("Slayer drop: " + lastDrop);
         }
     }
 
@@ -62,7 +76,8 @@ public final class SlayerTracker {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.theWorld == null || mc.thePlayer == null) return;
         EntityLivingBase found = null;
-        double best = 36.0D * 36.0D;
+        double range = Features.slayerRange == null ? 36.0D : Features.slayerRange.get();
+        double best = range * range;
         for (Object object : mc.theWorld.loadedEntityList) {
             if (!(object instanceof EntityLivingBase)) continue;
             EntityLivingBase living = (EntityLivingBase) object;
@@ -70,9 +85,14 @@ public final class SlayerTracker {
             String name = EnumChatFormatting.getTextWithoutFormattingCodes(living.getDisplayName().getFormattedText());
             if (name == null) continue;
             String lower = name.toLowerCase(Locale.ROOT);
-            boolean match = lower.contains("revenant") || lower.contains("tarantula")
-                    || lower.contains("sven") || lower.contains("voidgloom") || lower.contains("inferno");
-            if (!match) continue;
+            String type = null;
+            for (String candidate : BOSSES) {
+                if (lower.contains(candidate) && selected(candidate)) {
+                    type = candidate;
+                    break;
+                }
+            }
+            if (type == null) continue;
             double distance = mc.thePlayer.getDistanceSqToEntity((Entity) living);
             if (distance < best) { best = distance; found = living; }
         }
@@ -93,10 +113,25 @@ public final class SlayerTracker {
 
     public static String[] hudLines() {
         if (!Features.slayer.enabled() || !FakepixelDetector.onSkyblock()) return new String[]{"Slayer: inactive"};
-        if (boss.isEmpty()) return new String[]{"Slayer: waiting for boss", "Drops: " + drops, "Last drop: " + lastDrop};
-        long seconds = Math.max(0L, (System.currentTimeMillis() - bossSeenAt) / 1000L);
-        String hp = health < 0F ? "Health: scanning" : String.format(Locale.ROOT, "HP: %.0f / %.0f", health, maxHealth);
-        return new String[]{"Slayer: " + boss, hp, "Boss timer: " + seconds + "s", "Drops: " + drops, "Last drop: " + lastDrop};
+        List<String> lines = new ArrayList<String>();
+        if (boss.isEmpty()) {
+            lines.add("Slayer: waiting for " + Features.slayerBoss.get() + " boss");
+        } else {
+            lines.add("Slayer: " + boss);
+            if (Features.slayerShowHealth.value) {
+                lines.add(health < 0F ? "Health: scanning"
+                        : String.format(Locale.ROOT, "HP: %.0f / %.0f", health, maxHealth));
+            }
+            if (Features.slayerShowTimer.value) {
+                long seconds = Math.max(0L, (System.currentTimeMillis() - bossSeenAt) / 1000L);
+                lines.add("Boss timer: " + seconds + "s");
+            }
+        }
+        if (Features.slayerShowDrops.value) {
+            lines.add("Drops: " + drops);
+            lines.add("Last drop: " + lastDrop);
+        }
+        return lines.toArray(new String[lines.size()]);
     }
 
     public static void reset() {
