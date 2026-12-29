@@ -92,6 +92,7 @@ public class AstreaGUI extends GuiScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        Theme.apply();
         hits.clear();
         tooltip = null;
         drawDefaultBackground();
