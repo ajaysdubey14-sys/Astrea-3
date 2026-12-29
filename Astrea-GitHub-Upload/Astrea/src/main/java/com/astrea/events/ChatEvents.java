@@ -15,7 +15,6 @@ public class ChatEvents {
             AstreaCore.get().debug("chat: " + EnumChatFormatting.getTextWithoutFormattingCodes(
                     event.message.getUnformattedText()));
             SlayerTracker.onChat(event);
-            com.astrea.feature.SlayerRngMeter.onChat(event.message.getUnformattedText());
         }
     }
 }
