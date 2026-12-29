@@ -5,7 +5,7 @@ import com.astrea.core.Features;
 import com.astrea.feature.Feature;
 import com.astrea.gui.Theme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.gui.FontRenderer;\nimport net.minecraft.client.gui.GuiChat;\nimport org.lwjgl.input.Keyboard;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
@@ -41,6 +41,13 @@ public class HudRenderer {
         for (Feature f : Features.REGISTRY.all()) {
             if (f instanceof HudFeature && f.enabled() && !failed.contains(f.id)) {
                 try {
+                    if ("timerHud".equals(f.id)) {
+                        if (Features.timerHideInTab != null && Features.timerHideInTab.value && Keyboard.isKeyDown(Keyboard.KEY_TAB)) continue;
+                        if (Features.timerHideInChat != null && Features.timerHideInChat.value && mc.currentScreen instanceof GuiChat) continue;
+                        if (Features.timerHideInMenus != null && Features.timerHideInMenus.value
+                                && mc.currentScreen != null && !(mc.currentScreen instanceof GuiChat)) continue;
+                        if (!com.astrea.compatibility.FakepixelDetector.onSkyblock()) continue;
+                    }
                     if ("slayerHud".equals(f.id) && Features.slayerAreaOnly != null
                             && Features.slayerAreaOnly.value && !com.astrea.feature.SlayerTracker.isInSelectedSlayerArea()) {
                         continue;
