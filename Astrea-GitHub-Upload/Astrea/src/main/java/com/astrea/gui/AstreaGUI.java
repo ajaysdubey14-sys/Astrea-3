@@ -81,8 +81,8 @@ public class AstreaGUI extends GuiScreen {
 
     @Override
     public void initGui() {
-        int w = Math.min(width - 16, 420);
-        int h = Math.min(height - 16, 250);
+        int w = Math.min(width - 28, 560);
+        int h = Math.min(height - 28, 350);
         left = (width - w) / 2;
         top = (height - h) / 2;
         right = left + w;
@@ -97,18 +97,22 @@ public class AstreaGUI extends GuiScreen {
         hits.clear();
         tooltip = null;
         drawDefaultBackground();
+        drawRect(left - 1, top - 1, right + 1, bottom + 1, 0xFF08070D);
         drawRect(left, top, right, bottom, Theme.BACKGROUND);
-        drawRect(left, top, left + 104, bottom, Theme.PANEL);
+        drawRect(left, top, left + 116, bottom, Theme.PANEL);
         drawRect(left, top, right, top + 2, Theme.ACCENT);
-        drawString(fontRendererObj, "A S T R E A", left + 8, top + 9, Theme.HIGHLIGHT);
+        drawString(fontRendererObj, "ASTREA", left + 12, top + 10, Theme.HIGHLIGHT);
+        drawString(fontRendererObj, "SKYBLOCK CLIENT", left + 12, top + 20, Theme.TEXT_DIM);
+        drawRect(left + 12, top + 34, left + 104, top + 35, 0xFF302B3D);
         drawSidebar(mouseX, mouseY);
         drawSearch(mouseX, mouseY);
 
-        // Short slide-in when the page changes.
-        int slide = (int) Math.max(0, 8 - (System.currentTimeMillis() - openedAt) / 15);
-        int x = left + 112 + slide;
-        int w = right - 8 - x;
-        int y = top + 26;
+        int slide = (int) Math.max(0, 5 - (System.currentTimeMillis() - openedAt) / 20);
+        int x = left + 128 + slide;
+        int w = right - 12 - x;
+        int y = top + 42;
+        drawString(fontRendererObj, search.isEmpty() ? category.title.toUpperCase() : "SEARCH RESULTS",
+                x + 1, top + 32, Theme.HIGHLIGHT;
         if (!search.isEmpty()) {
             drawList(searchableFeatures(search), "No features match your search.", x, y, w, mouseX, mouseY);
         } else if (open != null) {
@@ -133,8 +137,8 @@ public class AstreaGUI extends GuiScreen {
     private void drawSidebar(int mouseX, int mouseY) {
         Category[] nav = {Category.HOME, Category.GENERAL, Category.SLAYER, Category.MINING, Category.TIMERS,
                 Category.HUD_EDITOR, Category.NOTIFICATIONS, Category.PERFORMANCE, Category.ABOUT};
-        int step = Math.min(18, (bottom - top - 26) / nav.length);
-        int y = top + 24;
+        int step = Math.min(27, Math.max(22, (bottom - top - 48) / nav.length));
+        int y = top + 42;
         for (final Category c : nav) {
             boolean active = c == category && search.isEmpty();
             Hit hit = new Hit(left, y, 104, step, new Action() {
@@ -148,13 +152,15 @@ public class AstreaGUI extends GuiScreen {
             });
             hits.add(hit);
             if (active || hit.contains(mouseX, mouseY)) {
-                drawRect(left, y, left + 104, y + step, active ? 0x407C5CFC : 0x207C5CFC);
+                drawRect(left + 7, y + 1, left + 109, y + step - 2,
+                        active ? 0x503F326B : 0x252C273A);
             }
             if (active) {
-                drawRect(left, y, left + 2, y + step, Theme.ACCENT);
+                drawRect(left + 7, y + 5, left + 9, y + step - 6, Theme.ACCENT);
             }
-            icon(icon(c), left + 6, y + (step - 10) / 2);
-            drawString(fontRendererObj, c.title, left + 20, y + (step - 8) / 2, active ? Theme.TEXT : Theme.TEXT_DIM);
+            icon(icon(c), left + 14, y + (step - 10) / 2);
+            drawString(fontRendererObj, c.title, left + 31, y + (step - 8) / 2,
+                    active ? Theme.TEXT : Theme.TEXT_DIM);
             y += step;
         }
     }
@@ -214,12 +220,13 @@ public class AstreaGUI extends GuiScreen {
     }
 
     private void drawSearch(int mouseX, int mouseY) {
-        int x = left + 112;
-        int y = top + 6;
-        int w = right - 8 - x;
-        drawRect(x, y, x + w, y + 15, searching ? 0xFF2A2640 : Theme.PANEL);
+        int w = 150;
+        int x = right - w - 12;
+        int y = top + 8;
+        drawRect(x, y, x + w, y + 18, searching ? 0xFF2A2640 : 0xFF211E2C);
+        drawRect(x, y, x + w, y + 1, searching ? Theme.ACCENT : 0xFF383244);
         String text = search.isEmpty() && !searching ? "Search features..." : search + (searching ? "_" : "");
-        drawString(fontRendererObj, text, x + 5, y + 4, search.isEmpty() ? Theme.TEXT_DIM : Theme.TEXT);
+        drawString(fontRendererObj, text, x + 7, y + 5, search.isEmpty() ? Theme.TEXT_DIM : Theme.TEXT);
         hits.add(new Hit(x, y, w, 15, new Action() {
             public void run(int mx) {
                 searching = true;
@@ -272,9 +279,9 @@ public class AstreaGUI extends GuiScreen {
     }
 
     private void drawSwitch(boolean on, int x, int y) {
-        drawRect(x, y, x + 20, y + 10, on ? Theme.ACCENT_DARK : 0xFF3A3750);
-        int knob = on ? x + 11 : x + 1;
-        drawRect(knob, y + 1, knob + 8, y + 9, Theme.TEXT);
+        drawRect(x, y, x + 22, y + 11, on ? Theme.ACCENT_DARK : 0xFF393545);
+        int knob = on ? x + 12 : x + 1;
+        drawRect(knob, y + 1, knob + 9, y + 10, on ? Theme.HIGHLIGHT : 0xFFB5B1C0);
     }
 
     private void drawFeature(int x, int y, int w, int mouseX, int mouseY) {
