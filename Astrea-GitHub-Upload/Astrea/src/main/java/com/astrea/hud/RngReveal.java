@@ -155,6 +155,7 @@ public final class RngReveal {
     }
 
     public static String test(String slayer, String drop) {
+        if (Features.rngRevealEnabled == null || !Features.rngRevealEnabled.value) return "Enable RNG reveal animation in Slayer > RNG Reveal before testing.";
         String[] options = DROPS.get(slayer);
         if (options == null) return "Unknown Slayer. Use revenant, tarantula, sven, voidgloom or inferno.";
         for (String option : options) {
