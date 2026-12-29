@@ -57,6 +57,7 @@ public class AstreaGUI extends GuiScreen {
     private String search = "";
     private boolean searching;
     private Setting.Text editing;
+    private Setting.Color colorWheel;
     private Setting.Slider sliding;
     private int sliderX;
     private int sliderW;
@@ -120,6 +121,7 @@ public class AstreaGUI extends GuiScreen {
             drawList(featuresForCategory(category), "No features here yet. They arrive in a later phase.",
                     x, y, w, mouseX, mouseY);
         }
+        if (colorWheel != null) drawColorWheel();
         if (tooltip != null) {
             drawHoveringText(fontRendererObj.listFormattedStringToWidth(tooltip, 160), mouseX, mouseY);
             GlStateManager.disableLighting();
@@ -369,18 +371,30 @@ public class AstreaGUI extends GuiScreen {
                     editing = text;
                 }
             }));
-            for (int i = 0; color && i < SWATCHES.length; i++) {
-                final String hex = SWATCHES[i];
-                int sx = cx - 4 + i * 9;
-                drawRect(sx, y + 6, sx + 8, y + 14, 0xFF000000 | Integer.parseInt(hex, 16));
-                hits.add(new Hit(sx, y + 6, 8, 8, new Action() {
-                    public void run(int mx) {
-                        text.value = hex;
-                        changed();
-                    }
-                }));
+            if (color) {
+                button(cx - 4, y + 3, 50, "Colour wheel", mouseX, mouseY, new Action() {
+                    public void run(int mx) { colorWheel = (Setting.Color) text; }
+                });
             }
         }
+    }
+
+    private void drawColorWheel() {
+        int cx = width / 2;
+        int cy = height / 2;
+        drawRect(cx - 62, cy - 58, cx + 62, cy + 58, 0xF0181524);
+        drawRect(cx - 62, cy - 58, cx + 62, cy - 56, Theme.ACCENT);
+        drawCenteredString(fontRendererObj, "Choose colour", cx, cy - 48, Theme.TEXT);
+        for (int i = 0; i < 24; i++) {
+            float hue = i / 24.0F;
+            int rgb = java.awt.Color.HSBtoRGB(hue, 0.9F, 1.0F) & 0xFFFFFF;
+            double angle = Math.PI * 2.0 * i / 24.0 - Math.PI / 2.0;
+            int x = cx + (int) Math.round(Math.cos(angle) * 34) - 5;
+            int y = cy + (int) Math.round(Math.sin(angle) * 25) - 5;
+            drawRect(x, y, x + 10, y + 10, 0xFF000000 | rgb);
+        }
+        drawCenteredString(fontRendererObj, colorWheel.value, cx, cy + 40, Theme.HIGHLIGHT);
+        drawCenteredString(fontRendererObj, "Click a colour or outside to close", cx, cy + 50, Theme.TEXT_DIM);
     }
 
     private void drawHome(int x, int y, int w, int mouseX, int mouseY) {
@@ -475,6 +489,23 @@ public class AstreaGUI extends GuiScreen {
         }
         searching = false;
         editing = null;
+        if (colorWheel != null) {
+            int cx = width / 2;
+            int cy = height / 2;
+            double dx = mouseX - cx;
+            double dy = (mouseY - cy) * 34.0 / 25.0;
+            double radius = Math.sqrt(dx * dx + dy * dy);
+            if (radius >= 20 && radius <= 48) {
+                double angle = Math.atan2(dy, dx) + Math.PI / 2.0;
+                if (angle < 0) angle += Math.PI * 2.0;
+                float hue = (float) (angle / (Math.PI * 2.0));
+                colorWheel.value = String.format(java.util.Locale.ROOT, "%06X",
+                        java.awt.Color.HSBtoRGB(hue, 0.9F, 1.0F) & 0xFFFFFF);
+                changed();
+            }
+            colorWheel = null;
+            return;
+        }
         // First match wins: small controls are added before the rows behind them.
         for (Hit hit : hits) {
             if (hit.contains(mouseX, mouseY)) {
