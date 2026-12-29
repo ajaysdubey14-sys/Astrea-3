@@ -88,7 +88,7 @@ public final class Features {
         slayerHud.textColor.value = "C4B5FD";
         slayerBoss = slayer.add(new Setting.Choice("boss", "Tracked Slayer",
                 "Choose which Slayer boss Astrea tracks", 0,
-                "All", "Revenant", "Tarantula", "Sven", "Voidgloom", "Inferno"));
+                "All", "Revenant", "Tarantula", "Sven", "Voidgloom", "Inferno", "Riftstalker"));
         slayerShowHealth = slayer.add(new Setting.Toggle("showHealth", "Show boss health",
                 "Display the detected boss health", true));
         slayerShowTimer = slayer.add(new Setting.Toggle("showTimer", "Show boss timer",
