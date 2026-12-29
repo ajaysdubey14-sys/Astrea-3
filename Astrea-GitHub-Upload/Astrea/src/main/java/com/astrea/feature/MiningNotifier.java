@@ -35,7 +35,9 @@ public final class MiningNotifier {
         if (mc.thePlayer == null || !FakepixelDetector.onSkyblock()
                 || Features.mining == null || !Features.mining.enabled()
                 || Features.skyMallNotifier == null || !Features.skyMallNotifier.value) {
-            if (!FakepixelDetector.onSkyblock()) reset();
+            if (queryPending && mc.thePlayer != null) closeQueryMenu(mc);
+            if (!FakepixelDetector.onSkyblock() || Features.skyMallNotifier == null
+                    || !Features.skyMallNotifier.value) reset();
             return;
         }
 
@@ -73,8 +75,7 @@ public final class MiningNotifier {
         mc.thePlayer.sendChatMessage("/hotm");
     }
 
-    @SubscribeEvent
-    public void onGuiOpen(GuiOpenEvent event) {
+    public static void onGuiOpen(GuiOpenEvent event) {
         if (queryPending && event.gui instanceof GuiChest) {
             // The server still populates openContainer, but the GUI is not rendered.
             event.setCanceled(true);
