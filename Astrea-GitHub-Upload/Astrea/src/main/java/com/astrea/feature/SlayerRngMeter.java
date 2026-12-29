@@ -15,11 +15,15 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.regex.Matcher;
 
 /** Reads the live Slayer RNG Meter inventory; it never asks the player to enter a target manually. */
 public final class SlayerRngMeter {
     private static final Map<String, Long> COSTS = new HashMap<String, Long>();
     private static final Pattern FRACTION = Pattern.compile("([0-9][0-9,]*)\\s*/\\s*([0-9][0-9,]*)");
+    private static final Pattern STORED_XP = Pattern.compile("^\\s*RNG Meter\\s*-\\s*([0-9][0-9,]*)\\s+Stored XP\\s*$", Pattern.CASE_INSENSITIVE);
+    private static long lastChatMeter = -1L;
+    private static long gainPerBoss = -1L;
     private static String boss = "";
     private static String selectedDrop = "";
     private static String selectedId = "";
@@ -197,6 +201,25 @@ public final class SlayerRngMeter {
         catch (NumberFormatException ignored) { return -1L; }
     }
 
+    /** Tracks real server-reported RNG Meter XP, including active bonuses. */
+    public static void onChat(String message) {
+        if (!Features.slayerRngMeter.enabled() || message == null) return;
+        Matcher matcher = STORED_XP.matcher(clean(message));
+        if (!matcher.matches()) return;
+        long current = parseNumber(matcher.group(1));
+        if (current < 0L) return;
+        if (lastChatMeter >= 0L) {
+            long difference = current - lastChatMeter;
+            if (difference > 0L) {
+                gainPerBoss = difference;
+            } else if (difference < 0L) {
+                progress = 0L;
+            }
+        }
+        lastChatMeter = current;
+        progress = current;
+    }
+
     private static String clean(String value) {
         String result = EnumChatFormatting.getTextWithoutFormattingCodes(value);
         return result == null ? "" : result.trim();
@@ -207,15 +230,13 @@ public final class SlayerRngMeter {
         if (!initialized) return new String[]{"RNG Meter: open the Slayer RNG Meter"};
         if (selectedDrop.isEmpty()) return new String[]{"RNG Meter: no drop selected"};
         List<String> lines = new ArrayList<String>();
-        lines.add("RNG Meter: " + selectedDrop);
-        if (progress >= 0L && required > 0L) {
-            double percent = Math.min(100.0D, progress * 100.0D / required);
-            lines.add(String.format(Locale.ROOT, "Progress: %,d / %,d XP (%.1f%%)", progress, required, percent));
-            long remaining = Math.max(0L, required - progress);
-            lines.add(String.format(Locale.ROOT, "XP remaining: %,d", remaining));
+        if (required > 0L && progress >= 0L && gainPerBoss > 0L) {
+            long missing = Math.max(0L, required - progress + gainPerBoss);
+            long bosses = (long) Math.ceil((double) missing / (double) gainPerBoss);
+            lines.add(selectedDrop + " in " + String.format(Locale.ROOT, "%,d", bosses) + " bosses!");
         } else {
-            if (required > 0L) lines.add(String.format(Locale.ROOT, "Required XP for drop: %,d", required));
-            lines.add("Progress: reading meter...");
+            lines.add(selectedDrop);
+            lines.add("RNG Meter: learning XP per boss...");
         }
         return lines.toArray(new String[lines.size()]);
     }
@@ -223,5 +244,6 @@ public final class SlayerRngMeter {
     public static void reset() {
         boss = ""; selectedDrop = ""; selectedId = "";
         progress = -1L; required = -1L; meterMenuOpen = false; initialized = false;
+        lastChatMeter = -1L; gainPerBoss = -1L;
     }
 }
