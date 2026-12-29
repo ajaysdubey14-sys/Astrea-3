@@ -10,7 +10,6 @@ import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.client.event.GuiOpenEvent;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.List;
 import java.util.Locale;
@@ -36,8 +35,8 @@ public final class MiningNotifier {
                 || Features.mining == null || !Features.mining.enabled()
                 || Features.skyMallNotifier == null || !Features.skyMallNotifier.value) {
             if (queryPending && mc.thePlayer != null) closeQueryMenu(mc);
-            if (!FakepixelDetector.onSkyblock() || Features.skyMallNotifier == null
-                    || !Features.skyMallNotifier.value) reset();
+            if (!FakepixelDetector.onSkyblock() || Features.mining == null || !Features.mining.enabled()
+                    || Features.skyMallNotifier == null || !Features.skyMallNotifier.value) reset();
             return;
         }
 
@@ -96,7 +95,7 @@ public final class MiningNotifier {
                 String line = clean(tooltip.get(i));
                 if (line == null) continue;
                 String lower = line.toLowerCase(Locale.ROOT);
-                if (lower.contains("active buff") || lower.contains("current buff")
+                if (lower.contains("active") || lower.contains("current")
                         || lower.contains("today's buff") || lower.contains("todays buff")
                         || lower.contains("new buff")) {
                     String sameLine = extractBuff(line);
