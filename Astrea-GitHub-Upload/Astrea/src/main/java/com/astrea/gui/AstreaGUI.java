@@ -424,7 +424,7 @@ public class AstreaGUI extends GuiScreen {
                 show(Category.DUNGEONS, null);
             }
         });
-        y += 60;
+        y += 76;
         drawString(fontRendererObj, "Recent activity", x, y, Theme.ACCENT);
         for (String entry : ActivityLog.entries()) {
             y += 11;
