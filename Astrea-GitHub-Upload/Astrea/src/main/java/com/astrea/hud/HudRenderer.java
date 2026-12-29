@@ -79,7 +79,10 @@ public class HudRenderer {
         for (String line : lines) {
             inner = Math.max(inner, font.getStringWidth(line));
         }
-        float scale = (float) hud.scale.get();
+        float globalScale = Features.globalHudSize == null ? 1.0F
+                : new float[]{0.65F, 0.82F, 1.0F, 1.2F, 1.4F}[
+                        Math.max(0, Math.min(4, Features.globalHudSize.index))];
+        float scale = (float) hud.scale.get() * globalScale;
         int w = inner + 8;
         int h = lines.size() * 10 + 6;
         int realW = Math.round(w * scale);
