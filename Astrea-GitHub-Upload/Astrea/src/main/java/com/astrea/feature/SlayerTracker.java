@@ -110,14 +110,42 @@ public final class SlayerTracker {
         target.put(item, (old == null ? 0 : old) + amount);
     }
 
-    private static void appendDropLines(List<String> lines, String heading, Map<String, Integer> source) {
-        if (source.isEmpty()) {
-            lines.add(heading + ": —");
-            return;
+    private static int totalItemDrops() {
+        int total = 0;
+        for (Integer amount : bossDrops.values()) total += amount;
+        for (Integer amount : minibossDrops.values()) total += amount;
+        return total;
+    }
+
+    public static boolean isInSelectedSlayerArea() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.theWorld == null || mc.thePlayer == null) return false;
+        net.minecraft.scoreboard.Scoreboard scoreboard = mc.theWorld.getScoreboard();
+        if (scoreboard == null) return false;
+        net.minecraft.scoreboard.ScoreObjective objective = scoreboard.getObjectiveInDisplaySlot(1);
+        if (objective == null) return false;
+        StringBuilder sidebar = new StringBuilder();
+        for (net.minecraft.scoreboard.Score score : scoreboard.getSortedScores(objective)) {
+            if (score.getPlayerName() == null || score.getPlayerName().startsWith("#")) continue;
+            net.minecraft.scoreboard.Team team = scoreboard.getPlayersTeam(score.getPlayerName());
+            String line = net.minecraft.scoreboard.ScorePlayerTeam.formatPlayerName(team, score.getPlayerName());
+            line = EnumChatFormatting.getTextWithoutFormattingCodes(line);
+            if (line != null) sidebar.append(' ').append(line.toLowerCase(Locale.ROOT));
         }
-        for (Map.Entry<String, Integer> entry : source.entrySet()) {
-            lines.add(heading + ": " + entry.getValue() + "x " + entry.getKey());
+        String text = sidebar.toString();
+        String choice = Features.slayerBoss == null ? "all" : Features.slayerBoss.get().toLowerCase(Locale.ROOT);
+        if (choice.equals("all")) {
+            return text.contains("graveyard") || text.contains("spider's den") || text.contains("spiders den")
+                    || text.contains("ruins") || text.contains("the end") || text.contains("crimson isle")
+                    || text.contains("the rift") || text.contains("rift");
         }
+        if (choice.equals("revenant")) return text.contains("graveyard") || text.contains("coal mine");
+        if (choice.equals("tarantula")) return text.contains("spider's den") || text.contains("spiders den");
+        if (choice.equals("sven")) return text.contains("ruins") || text.contains("howling cave");
+        if (choice.equals("voidgloom")) return text.contains("the end") || text.contains("dragon's nest") || text.contains("dragons nest");
+        if (choice.equals("inferno")) return text.contains("crimson isle") || text.contains("stronghold") || text.contains("forgotten skull");
+        if (choice.equals("riftstalker")) return text.contains("the rift") || text.contains("rift");
+        return false;
     }
 
     public static void tick() {
@@ -187,9 +215,8 @@ public final class SlayerTracker {
         }
         if (Features.slayerShowDrops.value) {
             lines.add("RNG drops: " + drops);
+            lines.add("Total item drops: " + totalItemDrops());
             lines.add("Last RNG: " + lastDrop);
-            appendDropLines(lines, "Boss", bossDrops);
-            appendDropLines(lines, "Miniboss", minibossDrops);
         }
         return lines.toArray(new String[lines.size()]);
     }
