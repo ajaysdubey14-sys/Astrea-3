@@ -149,7 +149,7 @@ public final class Features {
         mining = REGISTRY.register(new Feature("mining", "Mining",
                 "Mining quality-of-life features", Category.MINING, true, true).inSection("General"));
         skyMallNotifier = mining.add(new Setting.Toggle("skyMallNotifier", "Sky Mall perk notifier",
-                "Send a chat alert when your active HOTM Sky Mall buff changes", true));
+                "Automatically check HOTM and announce the active Sky Mall buff when it changes", true));
         skyMallNotifier.section = "Sky Mall";
 
         timers = REGISTRY.register(new Feature("timers", "Timer manager",
