@@ -4,7 +4,7 @@ import com.astrea.core.AstreaCore;
 import com.astrea.core.Features;
 import com.astrea.events.TickEvents;
 import com.astrea.feature.Category;
-import com.astrea.feature.Feature;
+import com.astrea.feature.Feature;\nimport com.astrea.feature.TimerManager;\nimport com.astrea.compatibility.FakepixelDetector;
 import com.astrea.gui.AstreaGUI;
 import com.astrea.hud.HudEditor;
 import com.astrea.utils.ChatUtils;
@@ -21,7 +21,7 @@ public class AstreaCommand extends CommandBase {
 
     @Override
     public String getCommandUsage(ICommandSender sender) {
-        return "/astrea [help|slayer|dungeon|hud|reload|reset|debug|toggle <feature>]";
+        return "/astrea [help|slayer|dungeon|hud|timer|reload|reset|debug|toggle <feature>]";
     }
 
     @Override
@@ -45,7 +45,7 @@ public class AstreaCommand extends CommandBase {
             TickEvents.open(new AstreaGUI(Category.DUNGEONS));
         } else if (sub.equals("hud")) {
             TickEvents.open(new HudEditor());
-        } else if (sub.equals("reload")) {
+        } else if (sub.equals("timer")) {\n            timer(sender, args);\n        } else if (sub.equals("reload")) {
             AstreaCore.get().config().load();
             ChatUtils.send("Config reloaded");
         } else if (sub.equals("reset")) {
@@ -59,6 +59,53 @@ public class AstreaCommand extends CommandBase {
         } else {
             ChatUtils.send(getCommandUsage(sender));
         }
+    }
+
+    private void timer(ICommandSender sender, String[] args) {
+        if (!Features.timers.enabled()) {
+            ChatUtils.send("Enable the Timers feature first: /astrea toggle timers");
+            return;
+        }
+        if (args.length < 2) {
+            ChatUtils.send("Timer commands: /astrea timer start [name], stop <1-5>, reset <1-5>, list");
+            return;
+        }
+        String action = args[1].toLowerCase(java.util.Locale.ROOT);
+        if (action.equals("start")) {
+            if (!FakepixelDetector.onSkyblock()) {
+                ChatUtils.send("Timers can only be started in SkyBlock");
+                return;
+            }
+            String name = args.length > 2 ? join(args, 2) : null;
+            int slot = TimerManager.start(name);
+            ChatUtils.send(slot < 0 ? "You already have 5 timers. Stop or reset one first."
+                    : "Started timer " + slot + (name == null ? "" : ": " + name));
+        } else if (action.equals("stop") || action.equals("reset")) {
+            if (args.length < 3) {
+                ChatUtils.send("Choose a timer slot from 1 to 5");
+                return;
+            }
+            int slot;
+            try { slot = Integer.parseInt(args[2]); }
+            catch (NumberFormatException e) { ChatUtils.send("Timer slot must be 1 to 5"); return; }
+            boolean ok = action.equals("stop") ? TimerManager.stop(slot) : TimerManager.reset(slot);
+            ChatUtils.send(ok ? (action.equals("stop") ? "Stopped timer " : "Reset timer ") + slot
+                    : "No timer in slot " + slot);
+        } else if (action.equals("list")) {
+            String[] lines = TimerManager.hudLines(false);
+            for (String line : lines) ChatUtils.send(line);
+        } else {
+            ChatUtils.send("Timer commands: /astrea timer start [name], stop <1-5>, reset <1-5>, list");
+        }
+    }
+
+    private static String join(String[] args, int start) {
+        StringBuilder result = new StringBuilder();
+        for (int i = start; i < args.length; i++) {
+            if (result.length() > 0) result.append(' ');
+            result.append(args[i]);
+        }
+        return result.toString();
     }
 
     private void toggle(String id) {
