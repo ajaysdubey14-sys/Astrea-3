@@ -273,29 +273,41 @@ public class AstreaGUI extends GuiScreen {
         drawCenteredString(fontRendererObj, fontRendererObj.trimStringToWidth(open.name, w - 88), x + w / 2, y + 3, Theme.HIGHLIGHT);
         y += 18;
         List<Setting> settings = open.settings();
-        int rows = settings.size() + (open.toggleable ? 1 : 0);
         boolean narrow = w < 230;
         int rowHeight = narrow ? 32 : ROW;
-        int visible = (bottom - 4 - y) / rowHeight;
-        maxScroll = Math.max(0, rows - visible);
+        int available = bottom - 4 - y;
+        int visibleSettings = Math.max(1, available / (rowHeight + 10));
+        maxScroll = Math.max(0, settings.size() - visibleSettings);
         scroll = Math.min(scroll, maxScroll);
-        for (int i = scroll; i < rows && i < scroll + visible; i++) {
+
+        if (open.toggleable) {
             drawRect(x, y, x + w, y + rowHeight - 2, Theme.PANEL);
-            if (open.toggleable && i == 0) {
-                drawString(fontRendererObj, "Enabled", x + 6, y + 6, Theme.TEXT);
-                drawSwitch(open.enabled(), x + w - 26, y + 5);
-                Hit hit = new Hit(x, y, w, rowHeight - 2, new Action() {
-                    public void run(int mx) {
-                        toggle(open);
-                    }
-                });
-                hits.add(hit);
-                if (hit.contains(mouseX, mouseY)) {
-                    tooltip = open.description;
+            drawString(fontRendererObj, "Enabled", x + 6, y + 6, Theme.TEXT);
+            drawSwitch(open.enabled(), x + w - 26, y + 5);
+            Hit hit = new Hit(x, y, w, rowHeight - 2, new Action() {
+                public void run(int mx) {
+                    toggle(open);
                 }
-            } else {
-                drawSetting(settings.get(i - (open.toggleable ? 1 : 0)), x, y, w, narrow, mouseX, mouseY);
+            });
+            hits.add(hit);
+            if (hit.contains(mouseX, mouseY)) tooltip = open.description;
+            y += rowHeight;
+        }
+
+        String previousSection = null;
+        for (int i = scroll; i < settings.size() && y + rowHeight <= bottom - 4; i++) {
+            final Setting setting = settings.get(i);
+            if (!setting.section.equals(previousSection)) {
+                if (!setting.section.isEmpty()) {
+                    if (y + 10 + rowHeight > bottom - 4) break;
+                    drawString(fontRendererObj, setting.section.toUpperCase(), x + 3, y + 1, Theme.ACCENT);
+                    y += 10;
+                }
+                previousSection = setting.section;
             }
+            if (y + rowHeight > bottom - 4) break;
+            drawRect(x, y, x + w, y + rowHeight - 2, Theme.PANEL);
+            drawSetting(setting, x, y, w, narrow, mouseX, mouseY);
             y += rowHeight;
         }
     }
