@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
 
 /** Lightweight, configurable Slayer session tracker for Fakepixel SkyBlock. */
 public final class SlayerTracker {
-    private static final String[] BOSSES = {"revenant horror", "tarantula broodfather", "sven packmaster", "voidgloom seraph", "inferno demonlord", "riftstalker bloodfiend"};
+    private static final String[] BOSSES = {"revenant horror", "tarantula broodfather", "sven packmaster", "voidgloom seraph", "inferno demonlord"};
     private static String boss = "";
     private static long bossSeenAt;
     private static long lastBossSeen;
@@ -29,12 +29,14 @@ public final class SlayerTracker {
     private static String lastDrop = "None";
     private static float health = -1F;
     private static float maxHealth = -1F;
-    private static final Map<String, Integer> bossDrops = new LinkedHashMap<String, Integer>();
-    private static final Map<String, Integer> minibossDrops = new LinkedHashMap<String, Integer>();
+    private static final Map<String, Map<String, Integer>> bossDrops = new LinkedHashMap<String, Map<String, Integer>>();
+    private static final Map<String, Map<String, Integer>> minibossDrops = new LinkedHashMap<String, Map<String, Integer>>();
+    private static final Map<String, Integer> rngCounts = new LinkedHashMap<String, Integer>();
+    private static final Map<String, String> lastRngDrops = new LinkedHashMap<String, String>();
     private static final Pattern DROP_ITEM = Pattern.compile("(?i)\\((?:(\\d+)\\s*x\\s*)?([^()]+?)\\)");
     private static long minibossDropUntil;
     private static long bossDropUntil;
-    private static String lastSlayerType = "all";
+    private static String lastSlayerType = "revenant";
     private static long lastSlayerSeenAt;
     private static final Map<String, Integer> sackSnapshot = new LinkedHashMap<String, Integer>();
     private static boolean sackGuiWasOpen;
@@ -80,8 +82,10 @@ public final class SlayerTracker {
                 if (!item.isEmpty()) {
                     boolean fromMiniboss = System.currentTimeMillis() <= minibossDropUntil;
                     boolean fromBoss = !fromMiniboss && (System.currentTimeMillis() <= bossDropUntil || !boss.isEmpty());
-                    if (fromMiniboss) addDrop(minibossDrops, item, amount);
-                    else if (fromBoss) addDrop(bossDrops, item, amount);
+                    String type = currentAreaType();
+                    if (type == null) type = lastSlayerType;
+                    if (fromMiniboss) addDrop(minibossDrops, type, item, amount);
+                    else if (fromBoss) addDrop(bossDrops, type, item, amount);
                 }
             }
         }
@@ -107,7 +111,12 @@ public final class SlayerTracker {
         boolean rngDrop = lower.contains("rngesus") || lower.contains("crazy rare")
                 || lower.contains("insane drop");
         if (rngDrop) {
-            drops++;
+            String type = currentAreaType();
+            if (type == null) type = lastSlayerType;
+            Integer count = rngCounts.get(type);
+            rngCounts.put(type, (count == null ? 0 : count) + 1);
+            lastRngDrops.put(type, line.trim());
+            drops = rngCounts.get(type);
             lastDrop = line.trim();
             if (Features.slayerDropAlerts.value) ActivityLog.add("Slayer RNG drop: " + lastDrop);
         }
@@ -145,7 +154,7 @@ public final class SlayerTracker {
                 int previous = sackSnapshot.containsKey(entry.getKey()) ? sackSnapshot.get(entry.getKey()) : 0;
                 int gained = entry.getValue() - previous;
                 if (gained > 0 && isKnownSlayerDrop(type, entry.getKey())) {
-                    addDrop(bossDrops, entry.getKey(), gained);
+                    addDrop(bossDrops, type, entry.getKey(), gained);
                 }
             }
         }
@@ -166,7 +175,7 @@ public final class SlayerTracker {
         if (active.contains("sven")) return "sven";
         if (active.contains("voidgloom")) return "voidgloom";
         if (active.contains("inferno")) return "inferno";
-        if (active.contains("riftstalker")) return "riftstalker";
+        
         if (Features.slayerBoss == null) return "all";
         return Features.slayerBoss.get().toLowerCase(Locale.ROOT);
     }
@@ -178,9 +187,8 @@ public final class SlayerTracker {
         String[] sven = {"wolf tooth", "hamster wheel", "spirit rune", "red claw egg", "couture rune", "grizzly bait", "critical vi", "overflux capacitor", "packmaster tooth"};
         String[] voidgloom = {"null atom", "summoning eye", "ender artifact", "ender relic", "judgement core", "exceedingly rare ender artifact", "emanate", "null ovoid", "twilight arrow poison"};
         String[] inferno = {"derelict ash", "gabagool", "crude gabagool", "distillate", "reaper pepper", "scorched books", "vertex", "apex", "inferno minion"};
-        String[] rift = {"hemovibe", "rift prism", "vampire dentist relic", "soul fragment", "blood badge"};
-        String[][] lists = {revenant, tarantula, sven, voidgloom, inferno, rift};
-        String[] types = {"revenant", "tarantula", "sven", "voidgloom", "inferno", "riftstalker"};
+        String[][] lists = {revenant, tarantula, sven, voidgloom, inferno};
+        String[] types = {"revenant", "tarantula", "sven", "voidgloom", "inferno"};
         for (int i = 0; i < lists.length; i++) {
             if (!type.equals("all") && !type.equals(types[i])) continue;
             for (String possible : lists[i]) if (name.equals(possible)) return true;
@@ -188,25 +196,29 @@ public final class SlayerTracker {
         return false;
     }
 
-    private static void addDrop(Map<String, Integer> target, String item, int amount) {
-        Integer old = target.get(item);
-        target.put(item, (old == null ? 0 : old) + amount);
+    private static void addDrop(Map<String, Map<String, Integer>> target, String type, String item, int amount) {
+        Map<String, Integer> items = target.get(type);
+        if (items == null) { items = new LinkedHashMap<String, Integer>(); target.put(type, items); }
+        Integer old = items.get(item);
+        items.put(item, (old == null ? 0 : old) + amount);
     }
 
-    private static int totalItemDrops() {
+    private static int totalItemDrops(String type) {
         int total = 0;
-        for (Integer amount : bossDrops.values()) total += amount;
-        for (Integer amount : minibossDrops.values()) total += amount;
+        Map<String, Integer> bossItems = bossDrops.get(type);
+        Map<String, Integer> miniItems = minibossDrops.get(type);
+        if (bossItems != null) for (Integer amount : bossItems.values()) total += amount;
+        if (miniItems != null) for (Integer amount : miniItems.values()) total += amount;
         return total;
     }
 
-    public static boolean isInSelectedSlayerArea() {
+    private static String currentAreaType() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.theWorld == null || mc.thePlayer == null) return false;
+        if (mc.theWorld == null || mc.thePlayer == null) return null;
         net.minecraft.scoreboard.Scoreboard scoreboard = mc.theWorld.getScoreboard();
-        if (scoreboard == null) return false;
+        if (scoreboard == null) return null;
         net.minecraft.scoreboard.ScoreObjective objective = scoreboard.getObjectiveInDisplaySlot(1);
-        if (objective == null) return false;
+        if (objective == null) return null;
         StringBuilder sidebar = new StringBuilder();
         for (net.minecraft.scoreboard.Score score : scoreboard.getSortedScores(objective)) {
             if (score.getPlayerName() == null || score.getPlayerName().startsWith("#")) continue;
@@ -216,19 +228,12 @@ public final class SlayerTracker {
             if (line != null) sidebar.append(' ').append(line.toLowerCase(Locale.ROOT));
         }
         String text = sidebar.toString();
-        String choice = Features.slayerBoss == null ? "all" : Features.slayerBoss.get().toLowerCase(Locale.ROOT);
-        if (choice.equals("all")) {
-            return text.contains("graveyard") || text.contains("spider's den") || text.contains("spiders den")
-                    || text.contains("ruins") || text.contains("the end") || text.contains("crimson isle")
-                    || text.contains("the rift") || text.contains("rift");
-        }
-        if (choice.equals("revenant")) return text.contains("graveyard") || text.contains("coal mine");
-        if (choice.equals("tarantula")) return text.contains("spider's den") || text.contains("spiders den");
-        if (choice.equals("sven")) return text.contains("ruins") || text.contains("howling cave");
-        if (choice.equals("voidgloom")) return text.contains("the end") || text.contains("dragon's nest") || text.contains("dragons nest");
-        if (choice.equals("inferno")) return text.contains("crimson isle") || text.contains("stronghold") || text.contains("forgotten skull");
-        if (choice.equals("riftstalker")) return text.contains("the rift") || text.contains("rift");
-        return false;
+        if (text.contains("graveyard") || text.contains("coal mine")) return "revenant";
+        if (text.contains("spider's den") || text.contains("spiders den")) return "tarantula";
+        if (text.contains("ruins") || text.contains("howling cave")) return "sven";
+        if (text.contains("the end") || text.contains("dragon's nest") || text.contains("dragons nest")) return "voidgloom";
+        if (text.contains("crimson isle") || text.contains("stronghold") || text.contains("forgotten skull")) return "inferno";
+        return null;
     }
 
     public static void tick() {
@@ -251,7 +256,7 @@ public final class SlayerTracker {
             String lower = name.toLowerCase(Locale.ROOT);
             String type = null;
             for (String candidate : BOSSES) {
-                if (lower.contains(candidate) && selected(shortName(candidate))) { type = shortName(candidate); break; }
+                if (lower.contains(candidate)) { type = shortName(candidate); break; }
             }
             if (type == null) continue;
             double distance = mc.thePlayer.getDistanceSqToEntity((Entity) living);
@@ -274,22 +279,31 @@ public final class SlayerTracker {
         }
     }
 
+    public static boolean isInSelectedSlayerArea() {
+        String area = currentAreaType();
+        if (area == null) return false;
+        String choice = Features.slayerBoss == null ? "all" : Features.slayerBoss.get().toLowerCase(Locale.ROOT);
+        return choice.equals("all") || choice.equals(area);
+    }
+
     private static String shortName(String full) {
         if (full.startsWith("revenant")) return "revenant";
         if (full.startsWith("tarantula")) return "tarantula";
         if (full.startsWith("sven")) return "sven";
         if (full.startsWith("voidgloom")) return "voidgloom";
         if (full.startsWith("inferno")) return "inferno";
-        return "riftstalker";
+        return "inferno";
     }
 
     public static String[] hudLines() {
         if (!Features.slayer.enabled() || !FakepixelDetector.onSkyblock()) return new String[]{"Slayer: inactive"};
+        String type = currentAreaType();
+        if (type == null) return new String[]{"Slayer: enter a Slayer area"};
+        String display = type.substring(0, 1).toUpperCase(Locale.ROOT) + type.substring(1);
         List<String> lines = new ArrayList<String>();
-        if (boss.isEmpty()) {
-            lines.add("Slayer: waiting for " + Features.slayerBoss.get() + " boss");
-        } else {
-            lines.add("Slayer: " + boss);
+        lines.add(display + " Slayer");
+        if (!boss.isEmpty() && activeSlayerType().equals(type)) {
+            lines.add("Boss: " + boss);
             if (Features.slayerShowHealth.value) {
                 lines.add(health < 0F ? "Health: scanning"
                         : String.format(Locale.ROOT, "HP: %.0f / %.0f", health, maxHealth));
@@ -300,9 +314,11 @@ public final class SlayerTracker {
             }
         }
         if (Features.slayerShowDrops.value) {
-            lines.add("RNG drops: " + drops);
-            lines.add("Total item drops: " + totalItemDrops());
-            lines.add("Last RNG: " + lastDrop);
+            Integer rng = rngCounts.get(type);
+            String last = lastRngDrops.get(type);
+            lines.add("RNG drops: " + (rng == null ? 0 : rng));
+            lines.add("Total item drops: " + totalItemDrops(type));
+            lines.add("Last RNG: " + (last == null ? "None" : last));
         }
         return lines.toArray(new String[lines.size()]);
     }
@@ -310,7 +326,7 @@ public final class SlayerTracker {
     public static void reset() {
         boss = ""; bossSeenAt = 0L; lastBossSeen = 0L; drops = 0;
         lastDrop = "None"; health = -1F; maxHealth = -1F;
-        bossDrops.clear(); minibossDrops.clear(); sackSnapshot.clear();
+        bossDrops.clear(); minibossDrops.clear(); rngCounts.clear(); lastRngDrops.clear(); sackSnapshot.clear();
         minibossDropUntil = 0L; bossDropUntil = 0L;
         lastSlayerType = "all"; lastSlayerSeenAt = 0L; sackGuiWasOpen = false;
     }
