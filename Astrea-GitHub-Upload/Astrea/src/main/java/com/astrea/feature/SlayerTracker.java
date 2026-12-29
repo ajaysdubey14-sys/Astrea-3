@@ -12,6 +12,10 @@ import net.minecraftforge.client.event.ClientChatReceivedEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Lightweight, configurable Slayer session tracker for Fakepixel SkyBlock. */
 public final class SlayerTracker {
@@ -23,6 +27,11 @@ public final class SlayerTracker {
     private static String lastDrop = "None";
     private static float health = -1F;
     private static float maxHealth = -1F;
+    private static final Map<String, Integer> bossDrops = new LinkedHashMap<String, Integer>();
+    private static final Map<String, Integer> minibossDrops = new LinkedHashMap<String, Integer>();
+    private static final Pattern DROP_ITEM = Pattern.compile("(?i)\\((?:(\\d+)\\s*x\\s*)?([^()]+?)\\)");
+    private static long minibossDropUntil;
+    private static long bossDropUntil;
 
     private SlayerTracker() {}
 
@@ -38,12 +47,37 @@ public final class SlayerTracker {
         if (line == null) return;
         String lower = line.toLowerCase(Locale.ROOT);
 
+        if (lower.contains("you received kill credit for assisting on a slayer miniboss")
+                || lower.contains("miniboss slain") || lower.contains("slayer miniboss slain")) {
+            minibossDropUntil = System.currentTimeMillis() + 12000L;
+        }
+
         if (lower.contains("slayer quest complete") || lower.contains("slayer boss slain")
                 || lower.contains("boss slain") || lower.contains("slayer completed")) {
             if (!boss.isEmpty()) ActivityLog.add(boss + " defeated");
+            bossDropUntil = System.currentTimeMillis() + 12000L;
             boss = "";
             health = -1F;
             lastBossSeen = 0L;
+        }
+
+        // Count item announcements separately for boss and miniboss rewards.
+        if (lower.contains("rare drop!") || lower.contains("crazy rare drop!")
+                || lower.contains("slayer drop!")) {
+            Matcher itemMatcher = DROP_ITEM.matcher(line);
+            if (itemMatcher.find()) {
+                int amount = 1;
+                try {
+                    if (itemMatcher.group(1) != null) amount = Math.max(1, Integer.parseInt(itemMatcher.group(1)));
+                } catch (NumberFormatException ignored) {}
+                String item = itemMatcher.group(2).trim();
+                if (!item.isEmpty()) {
+                    boolean fromMiniboss = System.currentTimeMillis() <= minibossDropUntil;
+                    boolean fromBoss = !fromMiniboss && (System.currentTimeMillis() <= bossDropUntil || !boss.isEmpty());
+                    if (fromMiniboss) addDrop(minibossDrops, item, amount);
+                    else if (fromBoss) addDrop(bossDrops, item, amount);
+                }
+            }
         }
 
         for (String type : BOSSES) {
@@ -68,6 +102,21 @@ public final class SlayerTracker {
             drops++;
             lastDrop = line.trim();
             if (Features.slayerDropAlerts.value) ActivityLog.add("Slayer RNG drop: " + lastDrop);
+        }
+    }
+
+    private static void addDrop(Map<String, Integer> target, String item, int amount) {
+        Integer old = target.get(item);
+        target.put(item, (old == null ? 0 : old) + amount);
+    }
+
+    private static void appendDropLines(List<String> lines, String heading, Map<String, Integer> source) {
+        if (source.isEmpty()) {
+            lines.add(heading + ": —");
+            return;
+        }
+        for (Map.Entry<String, Integer> entry : source.entrySet()) {
+            lines.add(heading + ": " + entry.getValue() + "x " + entry.getKey());
         }
     }
 
@@ -137,8 +186,10 @@ public final class SlayerTracker {
             }
         }
         if (Features.slayerShowDrops.value) {
-            lines.add("Drops: " + drops);
-            lines.add("Last drop: " + lastDrop);
+            lines.add("RNG drops: " + drops);
+            lines.add("Last RNG: " + lastDrop);
+            appendDropLines(lines, "Boss", bossDrops);
+            appendDropLines(lines, "Miniboss", minibossDrops);
         }
         return lines.toArray(new String[lines.size()]);
     }
@@ -146,5 +197,7 @@ public final class SlayerTracker {
     public static void reset() {
         boss = ""; bossSeenAt = 0L; lastBossSeen = 0L; drops = 0;
         lastDrop = "None"; health = -1F; maxHealth = -1F;
+        bossDrops.clear(); minibossDrops.clear();
+        minibossDropUntil = 0L; bossDropUntil = 0L;
     }
 }
