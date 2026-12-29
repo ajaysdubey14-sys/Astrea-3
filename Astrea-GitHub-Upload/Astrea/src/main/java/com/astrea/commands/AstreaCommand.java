@@ -23,7 +23,7 @@ public class AstreaCommand extends CommandBase {
 
     @Override
     public String getCommandUsage(ICommandSender sender) {
-        return "/astrea [help|slayer|dungeon|hud|timer|reload|reset|debug|toggle <feature>]";
+        return "/astrea [help|slayer|dungeon|hud|timer|rngtest|reload|reset|debug|toggle <feature>]";
     }
 
     @Override
@@ -49,6 +49,8 @@ public class AstreaCommand extends CommandBase {
             TickEvents.open(new HudEditor());
         } else if (sub.equals("timer")) {
             timer(sender, args);
+        } else if (sub.equals("rngtest")) {
+            rngTest(args);
         } else if (sub.equals("reload")) {
             AstreaCore.get().config().load();
             ChatUtils.send("Config reloaded");
@@ -65,6 +67,18 @@ public class AstreaCommand extends CommandBase {
         }
     }
 
+    private void rngTest(String[] args) {
+        if (args.length < 3) {
+            ChatUtils.send("Usage: /astrea rngtest <slayer> <drop name>");
+            ChatUtils.send("Slayers: revenant, tarantula, sven, voidgloom, inferno");
+            String[] lines = com.astrea.hud.RngReveal.availableDrops().split("\\n");
+            for (String line : lines) ChatUtils.send(line);
+            return;
+        }
+        String slayer = args[1].toLowerCase(java.util.Locale.ROOT);
+        String drop = join(args, 2);
+        ChatUtils.send(com.astrea.hud.RngReveal.test(slayer, drop));
+    }
     private void timer(ICommandSender sender, String[] args) {
         if (!Features.timers.enabled()) {
             ChatUtils.send("Enable the Timers feature first: /astrea toggle timers");
