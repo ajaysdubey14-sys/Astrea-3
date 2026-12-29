@@ -1,5 +1,7 @@
 package com.astrea.feature;
 
+import com.astrea.core.Features;
+
 import java.util.ArrayList;
 import java.util.List;
 
