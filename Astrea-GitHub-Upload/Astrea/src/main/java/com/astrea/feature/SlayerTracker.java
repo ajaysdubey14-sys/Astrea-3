@@ -4,6 +4,8 @@ import com.astrea.compatibility.FakepixelDetector;
 import com.astrea.core.Features;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.inventory.GuiChest;
+import net.minecraft.inventory.ContainerChest;
+import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -129,16 +131,17 @@ public final class SlayerTracker {
             return;
         }
         GuiChest gui = (GuiChest) mc.currentScreen;
+        IInventory lowerInventory = ((ContainerChest) gui.inventorySlots).getLowerChestInventory();
         String title = EnumChatFormatting.getTextWithoutFormattingCodes(
-                gui.lowerChestInventory.getDisplayName().getUnformattedText());
+                lowerInventory.getDisplayName().getUnformattedText());
         if (title == null || !title.toLowerCase(Locale.ROOT).contains("sack")) {
             sackGuiWasOpen = false;
             return;
         }
 
         Map<String, Integer> current = new LinkedHashMap<String, Integer>();
-        for (int i = 0; i < gui.lowerChestInventory.getSizeInventory(); i++) {
-            ItemStack stack = gui.lowerChestInventory.getStackInSlot(i);
+        for (int i = 0; i < lowerInventory.getSizeInventory(); i++) {
+            ItemStack stack = lowerInventory.getStackInSlot(i);
             if (stack == null) continue;
             String item = EnumChatFormatting.getTextWithoutFormattingCodes(stack.getDisplayName());
             if (item == null || !isKnownSlayerDrop("all", item)) continue;
