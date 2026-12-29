@@ -94,8 +94,8 @@ public final class Features {
                     ? "Position" : "Appearance";
         }
         slayerBoss = slayer.add(new Setting.Choice("boss", "Tracked Slayer",
-                "Choose which Slayer boss Astrea tracks", 0,
-                "All", "Revenant", "Tarantula", "Sven", "Voidgloom", "Inferno", "Riftstalker"));
+                "Choose which Slayer tracker is displayed; All switches automatically by area", 0,
+                "All", "Revenant", "Tarantula", "Sven", "Voidgloom", "Inferno"));
         slayerBoss.section = "General";
         slayerRange = slayer.add(new Setting.Slider("range", "Detection range",
                 "Maximum distance to scan for a Slayer boss", 8, 64, 4, 36));
@@ -110,7 +110,7 @@ public final class Features {
                 "Add an activity alert when a Slayer boss is detected", true));
         slayerBossAlerts.section = "Boss Tracker";
         slayerShowDrops = slayer.add(new Setting.Toggle("showDrops", "Show Slayer drop tracker",
-                "Display RNG drops and separate item totals from bosses and minibosses", true));
+                "Display this Slayer type’s RNG drops and combined item total", true));
         slayerShowDrops.section = "RNG Drops";
         slayerDropAlerts = slayer.add(new Setting.Toggle("dropAlerts", "RNG drop alerts",
                 "Add an activity alert when an RNG drop is detected", true));
