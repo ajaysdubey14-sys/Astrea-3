@@ -84,7 +84,7 @@ public final class SlayerTracker {
         }
     }
 
-
+    private static String activeSlayerType() {
         String active = boss.toLowerCase(Locale.ROOT);
         if (active.contains("revenant")) return "revenant";
         if (active.contains("tarantula")) return "tarantula";
@@ -96,7 +96,7 @@ public final class SlayerTracker {
         return Features.slayerBoss.get().toLowerCase(Locale.ROOT);
     }
 
-
+    private static String currentAreaType() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.theWorld == null || mc.thePlayer == null) return null;
         net.minecraft.scoreboard.Scoreboard scoreboard = mc.theWorld.getScoreboard();
@@ -209,6 +209,7 @@ public final class SlayerTracker {
     public static void reset() {
         boss = ""; bossSeenAt = 0L; lastBossSeen = 0L; drops = 0;
         lastDrop = "None"; health = -1F; maxHealth = -1F;
-
+        rngCounts.clear(); lastRngDrops.clear();
+        lastSlayerType = "all"; lastSlayerSeenAt = 0L;
     }
 }
