@@ -3,6 +3,8 @@ package com.astrea.feature;
 import com.astrea.compatibility.FakepixelDetector;
 import com.astrea.core.Features;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.inventory.GuiChest;
+import net.minecraft.item.ItemStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -30,10 +32,12 @@ public final class SlayerTracker {
     private static final Map<String, Integer> bossDrops = new LinkedHashMap<String, Integer>();
     private static final Map<String, Integer> minibossDrops = new LinkedHashMap<String, Integer>();
     private static final Pattern DROP_ITEM = Pattern.compile("(?i)\\((?:(\\d+)\\s*x\\s*)?([^()]+?)\\)");
-    // Hypixel-style sack notifications: [Sacks] +12 Revenant Flesh (Last 30s.)
-    private static final Pattern SACK_ITEM = Pattern.compile("(?i)\\[sacks?\\]\\s*\\+([\\d,]+)\\s*(?:x\\s*)?(.+?)(?:\\s*\\(.*)?$");
     private static long minibossDropUntil;
     private static long bossDropUntil;
+    private static String lastSlayerType = "all";
+    private static long lastSlayerSeenAt;
+    private static final Map<String, Integer> sackSnapshot = new LinkedHashMap<String, Integer>();
+    private static boolean sackGuiWasOpen;
 
     private SlayerTracker() {}
 
@@ -63,20 +67,6 @@ public final class SlayerTracker {
             lastBossSeen = 0L;
         }
 
-        // Sack notifications are the only reliable signal for items stored directly in sacks.
-        // Count only named items on the selected Slayer's known-drop list; aggregate-only
-        // messages such as "[Sacks] +12 items" cannot safely be attributed to a Slayer.
-        Matcher sackMatcher = SACK_ITEM.matcher(line.trim());
-        if (sackMatcher.matches()) {
-            String item = sackMatcher.group(2).trim().replaceAll("[.!]$", "").trim();
-            int amount = parseAmount(sackMatcher.group(1));
-            String slayerType = activeSlayerType();
-            if (amount > 0 && isKnownSlayerDrop(slayerType, item)
-                    && (System.currentTimeMillis() <= bossDropUntil || !boss.isEmpty())) {
-                addDrop(bossDrops, item, amount);
-            }
-        }
-
         // Count item announcements separately for boss and miniboss rewards.
         if (lower.contains("rare drop!") || lower.contains("crazy rare drop!")
                 || lower.contains("slayer drop!")) {
@@ -104,6 +94,8 @@ public final class SlayerTracker {
                     boss = type.substring(0, 1).toUpperCase(Locale.ROOT) + type.substring(1);
                     bossSeenAt = System.currentTimeMillis();
                     lastBossSeen = bossSeenAt;
+                    lastSlayerType = shortName(type);
+                    lastSlayerSeenAt = bossSeenAt;
                     if (Features.slayerBossAlerts.value) ActivityLog.add(boss + " Slayer detected");
                 }
                 break;
@@ -119,6 +111,47 @@ public final class SlayerTracker {
             lastDrop = line.trim();
             if (Features.slayerDropAlerts.value) ActivityLog.add("Slayer RNG drop: " + lastDrop);
         }
+    }
+
+    /** Reads sack contents from the client-side chest GUI and counts positive quantity changes. */
+    private static void scanOpenSackGui(Minecraft mc) {
+        if (!(mc.currentScreen instanceof GuiChest)) {
+            sackGuiWasOpen = false;
+            return;
+        }
+        GuiChest gui = (GuiChest) mc.currentScreen;
+        String title = EnumChatFormatting.getTextWithoutFormattingCodes(
+                gui.lowerChestInventory.getDisplayName().getUnformattedText());
+        if (title == null || !title.toLowerCase(Locale.ROOT).contains("sack")) {
+            sackGuiWasOpen = false;
+            return;
+        }
+
+        Map<String, Integer> current = new LinkedHashMap<String, Integer>();
+        for (int i = 0; i < gui.lowerChestInventory.getSizeInventory(); i++) {
+            ItemStack stack = gui.lowerChestInventory.getStackInSlot(i);
+            if (stack == null) continue;
+            String item = EnumChatFormatting.getTextWithoutFormattingCodes(stack.getDisplayName());
+            if (item == null || !isKnownSlayerDrop("all", item)) continue;
+            Integer old = current.get(item);
+            current.put(item, (old == null ? 0 : old) + stack.stackSize);
+        }
+
+        // The first view establishes a baseline; later server-side GUI updates are measurable.
+        if (sackGuiWasOpen && !sackSnapshot.isEmpty()) {
+            String type = System.currentTimeMillis() - lastSlayerSeenAt <= 120000L
+                    ? lastSlayerType : "all";
+            for (Map.Entry<String, Integer> entry : current.entrySet()) {
+                int previous = sackSnapshot.containsKey(entry.getKey()) ? sackSnapshot.get(entry.getKey()) : 0;
+                int gained = entry.getValue() - previous;
+                if (gained > 0 && isKnownSlayerDrop(type, entry.getKey())) {
+                    addDrop(bossDrops, entry.getKey(), gained);
+                }
+            }
+        }
+        sackSnapshot.clear();
+        sackSnapshot.putAll(current);
+        sackGuiWasOpen = true;
     }
 
     private static int parseAmount(String value) {
@@ -205,6 +238,7 @@ public final class SlayerTracker {
         }
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.theWorld == null || mc.thePlayer == null) return;
+        scanOpenSackGui(mc);
         EntityLivingBase found = null;
         double range = Features.slayerRange == null ? 36.0D : Features.slayerRange.get();
         double best = range * range;
@@ -228,6 +262,8 @@ public final class SlayerTracker {
             boss = name == null ? boss : name;
             if (bossSeenAt == 0L) bossSeenAt = System.currentTimeMillis();
             lastBossSeen = System.currentTimeMillis();
+            lastSlayerType = type;
+            lastSlayerSeenAt = lastBossSeen;
             health = found.getHealth();
             maxHealth = found.getMaxHealth();
         } else if (lastBossSeen != 0L && System.currentTimeMillis() - lastBossSeen > 5000L) {
@@ -274,7 +310,8 @@ public final class SlayerTracker {
     public static void reset() {
         boss = ""; bossSeenAt = 0L; lastBossSeen = 0L; drops = 0;
         lastDrop = "None"; health = -1F; maxHealth = -1F;
-        bossDrops.clear(); minibossDrops.clear();
+        bossDrops.clear(); minibossDrops.clear(); sackSnapshot.clear();
         minibossDropUntil = 0L; bossDropUntil = 0L;
+        lastSlayerType = "all"; lastSlayerSeenAt = 0L; sackGuiWasOpen = false;
     }
 }
