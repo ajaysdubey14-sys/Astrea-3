@@ -117,7 +117,7 @@ public class AstreaGUI extends GuiScreen {
         } else if (category == Category.ABOUT) {
             drawAbout(x, y, w);
         } else {
-            drawList(Features.REGISTRY.in(category), "No features here yet. They arrive in a later phase.",
+            drawList(featuresForCategory(category), "No features here yet. They arrive in a later phase.",
                     x, y, w, mouseX, mouseY);
         }
         if (tooltip != null) {
@@ -127,9 +127,11 @@ public class AstreaGUI extends GuiScreen {
     }
 
     private void drawSidebar(int mouseX, int mouseY) {
-        int step = Math.min(18, (bottom - top - 26) / Category.values().length);
+        Category[] nav = {Category.HOME, Category.GENERAL, Category.SLAYER, Category.DUNGEONS,
+                Category.HUD_EDITOR, Category.NOTIFICATIONS, Category.PERFORMANCE, Category.ABOUT};
+        int step = Math.min(18, (bottom - top - 26) / nav.length);
         int y = top + 24;
-        for (final Category c : Category.values()) {
+        for (final Category c : nav) {
             boolean active = c == category && search.isEmpty();
             Hit hit = new Hit(left, y, 104, step, new Action() {
                 public void run(int mx) {
@@ -151,6 +153,17 @@ public class AstreaGUI extends GuiScreen {
             drawString(fontRendererObj, c.title, left + 20, y + (step - 8) / 2, active ? Theme.TEXT : Theme.TEXT_DIM);
             y += step;
         }
+    }
+
+    private List<Feature> featuresForCategory(Category selected) {
+        if (selected != Category.DUNGEONS) return Features.REGISTRY.in(selected);
+        List<Feature> grouped = new ArrayList<Feature>();
+        grouped.addAll(Features.REGISTRY.in(Category.DUNGEONS));
+        grouped.addAll(Features.REGISTRY.in(Category.MAP));
+        grouped.addAll(Features.REGISTRY.in(Category.SECRETS));
+        grouped.addAll(Features.REGISTRY.in(Category.PUZZLES));
+        grouped.addAll(Features.REGISTRY.in(Category.ESP));
+        return grouped;
     }
 
     private Item icon(Category c) {
@@ -198,6 +211,10 @@ public class AstreaGUI extends GuiScreen {
     private void drawList(List<Feature> features, String empty, int x, int y, int w, int mouseX, int mouseY) {
         if (features.isEmpty()) {
             fontRendererObj.drawSplitString(empty, x, y + 4, w, Theme.TEXT_DIM);
+            if (category == Category.DUNGEONS) {
+                drawString(fontRendererObj, "MAP  /  SECRETS  /  PUZZLES  /  ESP", x, y + 34, Theme.ACCENT);
+                drawString(fontRendererObj, "Dungeon modules will appear here as they are added.", x, y + 47, Theme.TEXT_DIM);
+            }
             return;
         }
         int visible = (bottom - 4 - y) / ROW;
@@ -205,6 +222,12 @@ public class AstreaGUI extends GuiScreen {
         scroll = Math.min(scroll, maxScroll);
         for (int i = scroll; i < features.size() && i < scroll + visible; i++) {
             final Feature f = features.get(i);
+            if (i == scroll || !f.section.equals(features.get(i - 1).section)) {
+                if (!f.section.isEmpty()) {
+                    drawString(fontRendererObj, f.section.toUpperCase(), x + 3, y + 1, Theme.ACCENT);
+                    y += 10;
+                }
+            }
             drawRect(x, y, x + w, y + ROW - 2, Theme.PANEL);
             drawString(fontRendererObj, f.name, x + 6, y + 6, Theme.TEXT);
             drawString(fontRendererObj, ">", x + w - 10, y + 6, Theme.ACCENT);
