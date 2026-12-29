@@ -1,0 +1,8 @@
+[{
+  "modid": "astrea",
+  "name": "Astrea",
+  "description": "Slayer and Dungeon utilities for Fakepixel SkyBlock.",
+  "version": "${version}",
+  "mcversion": "1.8.9",
+  "logoFile": "assets/astrea/logo.png"
+}]

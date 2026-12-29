@@ -1,0 +1,501 @@
+package com.astrea.gui;
+
+import com.astrea.Astrea;
+import com.astrea.compatibility.FakepixelDetector;
+import com.astrea.core.AstreaCore;
+import com.astrea.core.Features;
+import com.astrea.feature.ActivityLog;
+import com.astrea.feature.Category;
+import com.astrea.feature.Feature;
+import com.astrea.feature.Setting;
+import com.astrea.hud.HudEditor;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.ChatAllowedCharacters;
+import net.minecraft.util.ResourceLocation;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+public class AstreaGUI extends GuiScreen {
+    private static final ResourceLocation LOGO = new ResourceLocation(Astrea.MODID, "logo.png");
+    private static final String[] SWATCHES = {"FFFFFF", "A78BFA", "69D9A5", "F3C969", "F17486", "111019"};
+    private static final int ROW = 22;
+
+    private interface Action {
+        void run(int mouseX);
+    }
+
+    private static final class Hit {
+        final int x, y, w, h;
+        final Action action;
+
+        Hit(int x, int y, int w, int h, Action action) {
+            this.x = x;
+            this.y = y;
+            this.w = w;
+            this.h = h;
+            this.action = action;
+        }
+
+        boolean contains(int mx, int my) {
+            return mx >= x && mx < x + w && my >= y && my < y + h;
+        }
+    }
+
+    private final List<Hit> hits = new ArrayList<Hit>();
+    private Category category = Category.HOME;
+    private Feature open;
+    private String search = "";
+    private boolean searching;
+    private Setting.Text editing;
+    private Setting.Slider sliding;
+    private int sliderX;
+    private int sliderW;
+    private int scroll;
+    private int maxScroll;
+    private String tooltip;
+    private long openedAt;
+    private int left, top, right, bottom;
+
+    public AstreaGUI() {
+    }
+
+    public AstreaGUI(Category category) {
+        this.category = category;
+    }
+
+    public AstreaGUI(Feature feature) {
+        this.category = feature.category;
+        this.open = feature;
+    }
+
+    @Override
+    public void initGui() {
+        int w = Math.min(width - 16, 420);
+        int h = Math.min(height - 16, 250);
+        left = (width - w) / 2;
+        top = (height - h) / 2;
+        right = left + w;
+        bottom = top + h;
+        openedAt = System.currentTimeMillis();
+        Keyboard.enableRepeatEvents(true);
+    }
+
+    @Override
+    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        hits.clear();
+        tooltip = null;
+        drawDefaultBackground();
+        drawRect(left, top, right, bottom, Theme.BACKGROUND);
+        drawRect(left, top, left + 104, bottom, Theme.PANEL);
+        drawRect(left, top, right, top + 2, Theme.ACCENT);
+        drawString(fontRendererObj, "A S T R E A", left + 8, top + 9, Theme.HIGHLIGHT);
+        drawSidebar(mouseX, mouseY);
+        drawSearch(mouseX, mouseY);
+
+        // Short slide-in when the page changes.
+        int slide = (int) Math.max(0, 8 - (System.currentTimeMillis() - openedAt) / 15);
+        int x = left + 112 + slide;
+        int w = right - 8 - x;
+        int y = top + 26;
+        if (!search.isEmpty()) {
+            drawList(Features.REGISTRY.search(search), "No features match your search.", x, y, w, mouseX, mouseY);
+        } else if (open != null) {
+            drawFeature(x, y, w, mouseX, mouseY);
+        } else if (category == Category.HOME) {
+            drawHome(x, y, w, mouseX, mouseY);
+        } else if (category == Category.ABOUT) {
+            drawAbout(x, y, w);
+        } else {
+            drawList(Features.REGISTRY.in(category), "No features here yet. They arrive in a later phase.",
+                    x, y, w, mouseX, mouseY);
+        }
+        if (tooltip != null) {
+            drawHoveringText(fontRendererObj.listFormattedStringToWidth(tooltip, 160), mouseX, mouseY);
+            GlStateManager.disableLighting();
+        }
+    }
+
+    private void drawSidebar(int mouseX, int mouseY) {
+        int step = Math.min(18, (bottom - top - 26) / Category.values().length);
+        int y = top + 24;
+        for (final Category c : Category.values()) {
+            boolean active = c == category && search.isEmpty();
+            Hit hit = new Hit(left, y, 104, step, new Action() {
+                public void run(int mx) {
+                    if (c == Category.HUD_EDITOR) {
+                        mc.displayGuiScreen(new HudEditor());
+                    } else {
+                        show(c, null);
+                    }
+                }
+            });
+            hits.add(hit);
+            if (active || hit.contains(mouseX, mouseY)) {
+                drawRect(left, y, left + 104, y + step, active ? 0x407C5CFC : 0x207C5CFC);
+            }
+            if (active) {
+                drawRect(left, y, left + 2, y + step, Theme.ACCENT);
+            }
+            icon(icon(c), left + 6, y + (step - 10) / 2);
+            drawString(fontRendererObj, c.title, left + 20, y + (step - 8) / 2, active ? Theme.TEXT : Theme.TEXT_DIM);
+            y += step;
+        }
+    }
+
+    private Item icon(Category c) {
+        switch (c) {
+            case HOME: return Items.nether_star;
+            case GENERAL: return Items.redstone;
+            case SLAYER: return Items.diamond_sword;
+            case DUNGEONS: return Items.skull;
+            case MAP: return Items.filled_map;
+            case SECRETS: return Item.getItemFromBlock(Blocks.chest);
+            case PUZZLES: return Item.getItemFromBlock(Blocks.redstone_torch);
+            case ESP: return Items.ender_eye;
+            case HUD_EDITOR: return Items.item_frame;
+            case NOTIFICATIONS: return Items.paper;
+            case PERFORMANCE: return Items.clock;
+            default: return Items.book;
+        }
+    }
+
+    private void icon(Item item, int x, int y) {
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(x, y, 0);
+        GlStateManager.scale(0.625F, 0.625F, 1F);
+        RenderHelper.enableGUIStandardItemLighting();
+        itemRender.renderItemAndEffectIntoGUI(new ItemStack(item), 0, 0);
+        RenderHelper.disableStandardItemLighting();
+        GlStateManager.popMatrix();
+        GlStateManager.disableLighting();
+    }
+
+    private void drawSearch(int mouseX, int mouseY) {
+        int x = left + 112;
+        int y = top + 6;
+        int w = right - 8 - x;
+        drawRect(x, y, x + w, y + 15, searching ? 0xFF2A2640 : Theme.PANEL);
+        String text = search.isEmpty() && !searching ? "Search features..." : search + (searching ? "_" : "");
+        drawString(fontRendererObj, text, x + 5, y + 4, search.isEmpty() ? Theme.TEXT_DIM : Theme.TEXT);
+        hits.add(new Hit(x, y, w, 15, new Action() {
+            public void run(int mx) {
+                searching = true;
+            }
+        }));
+    }
+
+    private void drawList(List<Feature> features, String empty, int x, int y, int w, int mouseX, int mouseY) {
+        if (features.isEmpty()) {
+            fontRendererObj.drawSplitString(empty, x, y + 4, w, Theme.TEXT_DIM);
+            return;
+        }
+        int visible = (bottom - 4 - y) / ROW;
+        maxScroll = Math.max(0, features.size() - visible);
+        scroll = Math.min(scroll, maxScroll);
+        for (int i = scroll; i < features.size() && i < scroll + visible; i++) {
+            final Feature f = features.get(i);
+            drawRect(x, y, x + w, y + ROW - 2, Theme.PANEL);
+            drawString(fontRendererObj, f.name, x + 6, y + 6, Theme.TEXT);
+            drawString(fontRendererObj, ">", x + w - 10, y + 6, Theme.ACCENT);
+            if (f.toggleable) {
+                drawSwitch(f.enabled(), x + w - 38, y + 5);
+                hits.add(new Hit(x + w - 38, y + 5, 20, 10, new Action() {
+                    public void run(int mx) {
+                        toggle(f);
+                    }
+                }));
+            }
+            Hit row = new Hit(x, y, w, ROW - 2, new Action() {
+                public void run(int mx) {
+                    show(f.category, f);
+                }
+            });
+            hits.add(row);
+            if (row.contains(mouseX, mouseY)) {
+                tooltip = f.description;
+            }
+            y += ROW;
+        }
+    }
+
+    private void drawSwitch(boolean on, int x, int y) {
+        drawRect(x, y, x + 20, y + 10, on ? Theme.ACCENT_DARK : 0xFF3A3750);
+        int knob = on ? x + 11 : x + 1;
+        drawRect(knob, y + 1, knob + 8, y + 9, Theme.TEXT);
+    }
+
+    private void drawFeature(int x, int y, int w, int mouseX, int mouseY) {
+        button(x, y, 40, "< Back", mouseX, mouseY, new Action() {
+            public void run(int mx) {
+                show(category, null);
+            }
+        });
+        button(x + w - 40, y, 40, "Reset", mouseX, mouseY, new Action() {
+            public void run(int mx) {
+                open.reset();
+                changed();
+            }
+        });
+        drawCenteredString(fontRendererObj, fontRendererObj.trimStringToWidth(open.name, w - 88), x + w / 2, y + 3, Theme.HIGHLIGHT);
+        y += 18;
+        List<Setting> settings = open.settings();
+        int rows = settings.size() + (open.toggleable ? 1 : 0);
+        boolean narrow = w < 230;
+        int rowHeight = narrow ? 32 : ROW;
+        int visible = (bottom - 4 - y) / rowHeight;
+        maxScroll = Math.max(0, rows - visible);
+        scroll = Math.min(scroll, maxScroll);
+        for (int i = scroll; i < rows && i < scroll + visible; i++) {
+            drawRect(x, y, x + w, y + rowHeight - 2, Theme.PANEL);
+            if (open.toggleable && i == 0) {
+                drawString(fontRendererObj, "Enabled", x + 6, y + 6, Theme.TEXT);
+                drawSwitch(open.enabled(), x + w - 26, y + 5);
+                Hit hit = new Hit(x, y, w, rowHeight - 2, new Action() {
+                    public void run(int mx) {
+                        toggle(open);
+                    }
+                });
+                hits.add(hit);
+                if (hit.contains(mouseX, mouseY)) {
+                    tooltip = open.description;
+                }
+            } else {
+                drawSetting(settings.get(i - (open.toggleable ? 1 : 0)), x, y, w, narrow, mouseX, mouseY);
+            }
+            y += rowHeight;
+        }
+    }
+
+    private void drawSetting(final Setting s, int x, int y, int w, boolean narrow, int mouseX, int mouseY) {
+        drawString(fontRendererObj, s.name, x + 6, y + (narrow ? 3 : 6), Theme.TEXT);
+        if (mouseX >= x && mouseX < x + w / 2 && mouseY >= y && mouseY < y + (narrow ? 12 : ROW - 2)) {
+            tooltip = s.description;
+        }
+        if (narrow) {
+            y += 11; // controls go on a second line so they never cover the name
+        }
+        final int cx = x + w - 112;
+        if (s instanceof Setting.Toggle) {
+            drawSwitch(((Setting.Toggle) s).value, x + w - 26, y + 5);
+            hits.add(new Hit(x + w - 26, y + 5, 20, 10, new Action() {
+                public void run(int mx) {
+                    ((Setting.Toggle) s).value = !((Setting.Toggle) s).value;
+                    changed();
+                }
+            }));
+        } else if (s instanceof Setting.Slider) {
+            final Setting.Slider slider = (Setting.Slider) s;
+            int fill = (int) ((slider.get() - slider.min) / (slider.max - slider.min) * 70);
+            drawRect(cx, y + 9, cx + 70, y + 11, 0xFF3A3750);
+            drawRect(cx, y + 9, cx + fill, y + 11, Theme.ACCENT);
+            drawRect(cx + fill - 2, y + 6, cx + fill + 2, y + 14, Theme.TEXT);
+            drawString(fontRendererObj, String.valueOf(slider.get()), cx + 76, y + 6, Theme.TEXT_DIM);
+            hits.add(new Hit(cx - 2, y + 3, 74, 14, new Action() {
+                public void run(int mx) {
+                    sliding = slider;
+                    sliderX = cx;
+                    sliderW = 70;
+                    slide(mx);
+                }
+            }));
+        } else if (s instanceof Setting.Choice) {
+            final Setting.Choice choice = (Setting.Choice) s;
+            button(cx + 30, y + 3, 76, choice.get(), mouseX, mouseY, new Action() {
+                public void run(int mx) {
+                    choice.next();
+                    changed();
+                }
+            });
+        } else if (s instanceof Setting.Text) {
+            final Setting.Text text = (Setting.Text) s;
+            boolean color = s instanceof Setting.Color;
+            int boxX = color ? cx + 56 : cx;
+            int boxW = color ? 50 : 106;
+            drawRect(boxX, y + 3, boxX + boxW, y + 17, editing == s ? 0xFF2A2640 : Theme.BACKGROUND);
+            String shown = text.value + (editing == s ? "_" : "");
+            while (fontRendererObj.getStringWidth(shown) > boxW - 6) {
+                shown = shown.substring(1);
+            }
+            drawString(fontRendererObj, shown, boxX + 3, y + 6, Theme.TEXT);
+            hits.add(new Hit(boxX, y + 3, boxW, 14, new Action() {
+                public void run(int mx) {
+                    editing = text;
+                }
+            }));
+            for (int i = 0; color && i < SWATCHES.length; i++) {
+                final String hex = SWATCHES[i];
+                int sx = cx - 4 + i * 9;
+                drawRect(sx, y + 6, sx + 8, y + 14, 0xFF000000 | Integer.parseInt(hex, 16));
+                hits.add(new Hit(sx, y + 6, 8, 8, new Action() {
+                    public void run(int mx) {
+                        text.value = hex;
+                        changed();
+                    }
+                }));
+            }
+        }
+    }
+
+    private void drawHome(int x, int y, int w, int mouseX, int mouseY) {
+        GlStateManager.color(1F, 1F, 1F, 1F);
+        GlStateManager.enableBlend();
+        mc.getTextureManager().bindTexture(LOGO);
+        drawModalRectWithCustomSizedTexture(x, y, 0, 0, 32, 32, 32, 32);
+        GlStateManager.disableBlend();
+        drawString(fontRendererObj, "Astrea v" + Astrea.VERSION, x + 40, y + 4, Theme.HIGHLIGHT);
+        drawString(fontRendererObj, "Minecraft 1.8.9", x + 40, y + 16, Theme.TEXT_DIM);
+        y += 40;
+        status("Fakepixel", FakepixelDetector.onFakepixel(), x, y, w);
+        status("SkyBlock", FakepixelDetector.onSkyblock(), x, y + 12, w);
+        drawString(fontRendererObj, "Enabled features: " + Features.REGISTRY.enabledCount(), x, y + 24, Theme.TEXT);
+        button(x, y + 38, w / 2 - 3, "Slayer", mouseX, mouseY, new Action() {
+            public void run(int mx) {
+                show(Category.SLAYER, null);
+            }
+        });
+        button(x + w / 2 + 3, y + 38, w / 2 - 3, "Dungeons", mouseX, mouseY, new Action() {
+            public void run(int mx) {
+                show(Category.DUNGEONS, null);
+            }
+        });
+        y += 60;
+        drawString(fontRendererObj, "Recent activity", x, y, Theme.ACCENT);
+        for (String entry : ActivityLog.entries()) {
+            y += 11;
+            if (y > bottom - 12) {
+                break;
+            }
+            drawString(fontRendererObj, fontRendererObj.trimStringToWidth(entry, w), x, y, Theme.TEXT_DIM);
+        }
+    }
+
+    private void status(String label, boolean detected, int x, int y, int w) {
+        drawString(fontRendererObj, label, x, y, Theme.TEXT);
+        drawString(fontRendererObj, detected ? "detected" : "not detected", x + w - 72, y,
+                detected ? Theme.SUCCESS : Theme.WARNING);
+    }
+
+    private void drawAbout(int x, int y, int w) {
+        fontRendererObj.drawSplitString("Astrea v" + Astrea.VERSION + " for Forge 1.8.9. Slayer and Dungeon "
+                + "utilities for Fakepixel SkyBlock. Phase 2: menu and HUD. Check the server's rules before "
+                + "using any mod on it.", x, y + 4, w, Theme.TEXT_DIM);
+    }
+
+    private void button(int x, int y, int w, String label, int mouseX, int mouseY, Action action) {
+        Hit hit = new Hit(x, y, w, 14, action);
+        hits.add(hit);
+        drawRect(x, y, x + w, y + 14, hit.contains(mouseX, mouseY) ? Theme.ACCENT_DARK : 0xFF2A2640);
+        drawCenteredString(fontRendererObj, label, x + w / 2, y + 3, Theme.TEXT);
+    }
+
+    private void show(Category next, Feature feature) {
+        category = next;
+        open = feature;
+        search = "";
+        searching = false;
+        editing = null;
+        scroll = 0;
+        maxScroll = 0;
+        openedAt = System.currentTimeMillis();
+    }
+
+    private void toggle(Feature f) {
+        f.setEnabled(!f.enabled());
+        ActivityLog.add(f.name + (f.enabled() ? " enabled" : " disabled"));
+        AstreaCore.get().debug("feature " + f.id + " enabled=" + f.enabled());
+        changed();
+    }
+
+    private void changed() {
+        AstreaCore.get().config().markDirty();
+    }
+
+    private void slide(int mouseX) {
+        double part = Math.max(0, Math.min(1, (mouseX - sliderX) / (double) sliderW));
+        sliding.set(sliding.min + part * (sliding.max - sliding.min));
+        changed();
+    }
+
+    @Override
+    protected void mouseClicked(int mouseX, int mouseY, int button) throws IOException {
+        if (button != 0) {
+            return;
+        }
+        searching = false;
+        editing = null;
+        // First match wins: small controls are added before the rows behind them.
+        for (Hit hit : hits) {
+            if (hit.contains(mouseX, mouseY)) {
+                hit.action.run(mouseX);
+                return;
+            }
+        }
+    }
+
+    @Override
+    protected void mouseClickMove(int mouseX, int mouseY, int button, long time) {
+        if (sliding != null) {
+            slide(mouseX);
+        }
+    }
+
+    @Override
+    protected void mouseReleased(int mouseX, int mouseY, int state) {
+        sliding = null;
+        AstreaCore.get().config().saveIfDirty();
+    }
+
+    @Override
+    public void handleMouseInput() throws IOException {
+        super.handleMouseInput();
+        int wheel = Mouse.getEventDWheel();
+        if (wheel != 0) {
+            scroll = Math.max(0, Math.min(maxScroll, scroll + (wheel > 0 ? -1 : 1)));
+        }
+    }
+
+    @Override
+    protected void keyTyped(char typed, int key) throws IOException {
+        if ((searching || editing != null) && (key == Keyboard.KEY_ESCAPE || key == Keyboard.KEY_RETURN)) {
+            searching = false;
+            editing = null;
+            AstreaCore.get().config().saveIfDirty();
+        } else if (searching) {
+            search = type(search, typed, key);
+            scroll = 0;
+        } else if (editing != null) {
+            editing.value = type(editing.value, typed, key);
+            changed();
+        } else {
+            super.keyTyped(typed, key);
+        }
+    }
+
+    private static String type(String text, char typed, int key) {
+        if (key == Keyboard.KEY_BACK) {
+            return text.isEmpty() ? text : text.substring(0, text.length() - 1);
+        }
+        return ChatAllowedCharacters.isAllowedCharacter(typed) && text.length() < 48 ? text + typed : text;
+    }
+
+    @Override
+    public void onGuiClosed() {
+        Keyboard.enableRepeatEvents(false);
+        AstreaCore.get().config().saveIfDirty();
+    }
+
+    @Override
+    public boolean doesGuiPauseGame() {
+        return false;
+    }
+}

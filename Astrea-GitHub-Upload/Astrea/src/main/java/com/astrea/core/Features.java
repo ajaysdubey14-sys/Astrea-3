@@ -1,0 +1,83 @@
+package com.astrea.core;
+
+import com.astrea.compatibility.FakepixelDetector;
+import com.astrea.feature.Category;
+import com.astrea.feature.Feature;
+import com.astrea.feature.FeatureRegistry;
+import com.astrea.feature.Setting;
+import com.astrea.hud.HudFeature;
+import net.minecraft.client.Minecraft;
+
+import java.text.SimpleDateFormat;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+
+/** Every feature that exists today. Later phases register theirs here. */
+public final class Features {
+    public static final FeatureRegistry REGISTRY = new FeatureRegistry();
+
+    public static Setting.Text serverAddress;
+    public static Setting.Text sidebarTitle;
+    public static Setting.Toggle debug;
+    public static Setting.Slider detectionTicks;
+    public static Feature serverAlerts;
+    public static Setting.Toggle alertSound;
+    public static Setting.Slider alertSeconds;
+
+    private Features() {
+    }
+
+    public static void register() {
+        Feature general = REGISTRY.register(new Feature("general", "Server detection",
+                "How Fakepixel SkyBlock is recognised", Category.GENERAL, false, true));
+        serverAddress = general.add(new Setting.Text("serverAddress", "Server address",
+                "Part of the address that identifies Fakepixel", "fakepixel"));
+        sidebarTitle = general.add(new Setting.Text("sidebarTitle", "Sidebar title",
+                "Text in the scoreboard title", "SKYBLOCK"));
+        debug = general.add(new Setting.Toggle("debug", "Debug logging",
+                "Write detection events and server chat to the log", false));
+
+        REGISTRY.register(new HudFeature("watermark", "Watermark", "Astrea name on screen",
+                Category.GENERAL, true, 0.01, 0.01, new HudFeature.Content() {
+            public List<String> lines(boolean preview) {
+                return Arrays.asList("ASTREA");
+            }
+        }));
+        REGISTRY.register(new HudFeature("status", "Server status", "Fakepixel and SkyBlock detection",
+                Category.GENERAL, false, 0.01, 0.08, new HudFeature.Content() {
+            public List<String> lines(boolean preview) {
+                return Arrays.asList("Fakepixel: " + yesNo(FakepixelDetector.onFakepixel()),
+                        "SkyBlock: " + yesNo(FakepixelDetector.onSkyblock()));
+            }
+        }));
+        REGISTRY.register(new HudFeature("fps", "FPS", "Frames per second",
+                Category.GENERAL, false, 0.01, 0.18, new HudFeature.Content() {
+            public List<String> lines(boolean preview) {
+                return Arrays.asList("FPS: " + Minecraft.getDebugFPS());
+            }
+        }));
+        REGISTRY.register(new HudFeature("clock", "Clock", "Your computer's time",
+                Category.GENERAL, false, 0.01, 0.25, new HudFeature.Content() {
+            private final SimpleDateFormat format = new SimpleDateFormat("HH:mm");
+
+            public List<String> lines(boolean preview) {
+                return Arrays.asList(format.format(new Date()));
+            }
+        }));
+
+        serverAlerts = REGISTRY.register(new Feature("serverAlerts", "SkyBlock detected alert",
+                "Popup when Fakepixel SkyBlock is detected", Category.NOTIFICATIONS, true, true));
+        alertSound = serverAlerts.add(new Setting.Toggle("sound", "Play sound", "Sound with the popup", false));
+        alertSeconds = serverAlerts.add(new Setting.Slider("seconds", "Duration", "Seconds on screen", 1, 10, 1, 3));
+
+        Feature performance = REGISTRY.register(new Feature("performance", "Detection rate",
+                "How often the server is checked", Category.PERFORMANCE, false, true));
+        detectionTicks = performance.add(new Setting.Slider("ticks", "Check every (ticks)",
+                "20 ticks is one second", 10, 100, 10, 20));
+    }
+
+    private static String yesNo(boolean value) {
+        return value ? "yes" : "no";
+    }
+}
