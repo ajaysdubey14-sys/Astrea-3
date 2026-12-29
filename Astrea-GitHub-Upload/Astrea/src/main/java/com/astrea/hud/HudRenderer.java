@@ -41,6 +41,10 @@ public class HudRenderer {
         for (Feature f : Features.REGISTRY.all()) {
             if (f instanceof HudFeature && f.enabled() && !failed.contains(f.id)) {
                 try {
+                    if ("slayerHud".equals(f.id) && Features.slayerAreaOnly != null
+                            && Features.slayerAreaOnly.value && !com.astrea.feature.SlayerTracker.isInSelectedSlayerArea()) {
+                        continue;
+                    }
                     draw((HudFeature) f, screen.getScaledWidth(), screen.getScaledHeight(), false);
                 } catch (RuntimeException e) {
                     failed.add(f.id);
