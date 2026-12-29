@@ -23,6 +23,7 @@ public class HudEditor extends GuiScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        Theme.apply();
         drawRect(0, 0, width, height, 0x90111019);
         boxes.clear();
         for (Feature f : Features.REGISTRY.all()) {
