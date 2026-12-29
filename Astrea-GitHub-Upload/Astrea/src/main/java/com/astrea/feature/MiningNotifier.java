@@ -20,7 +20,7 @@ import java.util.Locale;
  * have been read, so the player does not need to open HOTM manually.
  */
 public final class MiningNotifier {
-    private static final long REFRESH_MS = 5L * 60L * 1000L;
+    private static final long REFRESH_MS = 20L * 60L * 1000L;
     private static final long QUERY_TIMEOUT_MS = 8000L;
     private static boolean queryPending;
     private static long queryStartedAt;
