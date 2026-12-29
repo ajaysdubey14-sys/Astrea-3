@@ -241,7 +241,7 @@ public class AstreaGUI extends GuiScreen {
             }
             Hit row = new Hit(x, y, w, ROW - 2, new Action() {
                 public void run(int mx) {
-                    show(f.category, f);
+                    show(category == Category.DUNGEONS ? Category.DUNGEONS : f.category, f);
                 }
             });
             hits.add(row);
