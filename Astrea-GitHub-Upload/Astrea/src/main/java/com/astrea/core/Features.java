@@ -37,6 +37,7 @@ public final class Features {
     public static Setting.Toggle slayerDropAlerts;
     public static Setting.Toggle rngRevealEnabled;
     public static Setting.Toggle rngRevealRings;
+    public static Setting.Choice rngRevealStyle;
     public static Setting.Toggle rngRevealSound;
     public static Setting.Slider rngRevealDuration;
     public static Setting.Slider rngRevealSize;
@@ -135,6 +136,9 @@ public final class Features {
         rngRevealEnabled.section = "RNG Reveal";
         rngRevealRings = slayer.add(new Setting.Toggle("rngRevealRings", "Rotating ring effects", "Show orbiting energy rings around the revealed item", true));
         rngRevealRings.section = "RNG Reveal";
+        rngRevealStyle = slayer.add(new Setting.Choice("rngRevealStyle", "Reveal style",
+                "Choose the visual style used for RNG drops", 0, "Classic", "Cosmic / Star Flight"));
+        rngRevealStyle.section = "RNG Reveal";
         rngRevealSound = slayer.add(new Setting.Toggle("rngRevealSound", "Reveal sound", "Play a short sound when the item reaches full size", true));
         rngRevealSound.section = "RNG Reveal";
         rngRevealDuration = slayer.add(new Setting.Slider("rngRevealDuration", "Animation duration", "Total reveal duration in seconds", 0.5, 3.0, 0.25, 1.5));
