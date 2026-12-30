@@ -72,7 +72,10 @@ public final class RngReveal {
         int cy = screen.getScaledHeight() / 2;
         float angle = (float) ((System.currentTimeMillis() - startedAt) * 0.18);
 
-        if (Features.rngRevealRings != null && Features.rngRevealRings.value) {
+        boolean cosmic = Features.rngRevealStyle != null && Features.rngRevealStyle.get().toLowerCase(Locale.ROOT).contains("cosmic");
+        if (cosmic) {
+            drawStarFlight(cx, cy, angle, fade, (float) t, eased);
+        } else if (Features.rngRevealRings != null && Features.rngRevealRings.value) {
             drawRings(cx, cy, angle, fade, eased);
         }
 
@@ -98,6 +101,72 @@ public final class RngReveal {
                 if (volume > 0.0F) mc.thePlayer.playSound("random.orb", volume, 1.35F);
             }
         }
+    }
+
+
+    /** Meteor flight into a restrained supernova burst, inspired by SkyRoll's Star Flight scene. */
+    private static void drawStarFlight(int cx, int cy, float angle, float alpha, float t, float progress) {
+        GlStateManager.pushMatrix();
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.disableTexture2D();
+
+        // A soft expanding supernova halo begins at the moment of impact.
+        float impact = Math.max(0.0F, Math.min(1.0F, (t - 0.38F) / 0.30F));
+        float radius = 8.0F + impact * 58.0F;
+        GL11.glLineWidth(2.0F);
+        for (int ring = 0; ring < 3; ring++) {
+            float r = radius * (0.55F + ring * 0.28F);
+            GL11.glBegin(GL11.GL_LINE_LOOP);
+            for (int i = 0; i < 48; i++) {
+                double a = i * Math.PI * 2.0 / 48.0;
+                float pulse = 0.75F + 0.25F * (float)Math.sin(angle * 0.03F + ring);
+                GL11.glColor4f(0.48F + ring * 0.12F, 0.62F, 1.0F, alpha * impact * pulse * (0.65F - ring * 0.12F));
+                GL11.glVertex2d(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+            }
+            GL11.glEnd();
+        }
+
+        // The meteor travels diagonally into the centre before the impact bloom.
+        float travel = Math.min(1.0F, t / 0.48F);
+        float startX = cx + 92.0F;
+        float startY = cy - 62.0F;
+        float mx = startX + (cx - startX) * travel;
+        float my = startY + (cy - startY) * travel;
+        if (t < 0.56F) {
+            GL11.glLineWidth(3.0F);
+            GL11.glBegin(GL11.GL_LINES);
+            GL11.glColor4f(0.45F, 0.72F, 1.0F, alpha * (1.0F - travel * 0.35F));
+            GL11.glVertex2f(mx + 34.0F, my - 23.0F);
+            GL11.glColor4f(0.85F, 0.90F, 1.0F, alpha);
+            GL11.glVertex2f(mx, my);
+            GL11.glEnd();
+            GL11.glPointSize(6.0F);
+            GL11.glBegin(GL11.GL_POINTS);
+            GL11.glColor4f(0.95F, 0.98F, 1.0F, alpha);
+            GL11.glVertex2f(mx, my);
+            GL11.glEnd();
+        }
+
+        // Radial starburst rays.
+        if (impact > 0.0F) {
+            GL11.glLineWidth(1.4F);
+            GL11.glBegin(GL11.GL_LINES);
+            for (int i = 0; i < 24; i++) {
+                double a = i * Math.PI * 2.0 / 24.0 + angle * 0.002;
+                float inner = 9.0F + impact * 7.0F;
+                float outer = inner + 12.0F + (i % 3) * 5.0F;
+                GL11.glColor4f(0.62F, 0.78F, 1.0F, alpha * impact * 0.7F);
+                GL11.glVertex2d(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
+                GL11.glVertex2d(cx + Math.cos(a) * outer, cy + Math.sin(a) * outer);
+            }
+            GL11.glEnd();
+        }
+
+        GlStateManager.enableTexture2D();
+        GlStateManager.disableBlend();
+        GlStateManager.color(1F, 1F, 1F, 1F);
+        GlStateManager.popMatrix();
     }
 
     private static void drawRings(int cx, int cy, float angle, float alpha, float progress) {
