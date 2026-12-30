@@ -63,7 +63,8 @@ public class HudRenderer {
                 }
             }
         }
-        ReminderManager.render(screen.getScaledWidth(), screen.getScaledHeight());\n        if (toast != null && System.currentTimeMillis() < toastUntil) {
+        ReminderManager.render(screen.getScaledWidth(), screen.getScaledHeight());
+        if (toast != null && System.currentTimeMillis() < toastUntil) {
             int w = mc.fontRendererObj.getStringWidth(toast) + 16;
             int left = screen.getScaledWidth() - w - 6;
             Gui.drawRect(left, 6, left + w, 26, Theme.BACKGROUND);
