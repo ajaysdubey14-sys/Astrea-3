@@ -2,6 +2,7 @@ package com.astrea.events;
 
 import com.astrea.compatibility.FakepixelDetector;
 import com.astrea.core.Features;
+import com.astrea.coremod.GalaxySkyManager;
 import com.astrea.feature.ActivityLog;
 import com.astrea.feature.SlayerTracker;
 import com.astrea.feature.TimerManager;
@@ -25,6 +26,7 @@ public class TickEvents {
     @SubscribeEvent
     public void onTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
+        GalaxySkyManager.tick();
         if (pending != null) {
             Minecraft.getMinecraft().displayGuiScreen(pending);
             pending = null;
