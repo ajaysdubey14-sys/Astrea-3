@@ -8,34 +8,25 @@ import org.lwjgl.input.Keyboard;
 
 import java.io.IOException;
 
-/** Compact NEU/SkyHanni-inspired editor using Astrea's shared palette. */
+/** Compact NEU/SkyHanni-inspired local item rename editor. */
 public class NameStudioGUI extends GuiScreen {
     private final ItemStack stack;
-    private final int slot;
-    private boolean individual;
     private String name = "";
     private boolean typing;
     private int left, top, right, bottom;
 
-    public NameStudioGUI(ItemStack stack, int slot) {
+    public NameStudioGUI(ItemStack stack) {
         this.stack = stack.copy();
-        this.slot = slot;
-        String saved = NameStudio.getItemName(stack, slot);
-        if (saved != null) {
-            individual = true;
-            name = saved;
-        } else {
-            saved = NameStudio.getTypeName(stack);
-            if (saved != null) name = saved;
-        }
+        String saved = NameStudio.getItemName(stack);
+        if (saved != null) name = saved;
     }
 
     @Override
     public void initGui() {
         left = (width - 300) / 2;
-        top = (height - 240) / 2;
+        top = (height - 220) / 2;
         right = left + 300;
-        bottom = top + 240;
+        bottom = top + 220;
         Keyboard.enableRepeatEvents(true);
     }
 
@@ -55,22 +46,17 @@ public class NameStudioGUI extends GuiScreen {
         String preview = name.isEmpty() ? stack.getDisplayName() : name;
         drawString(fontRendererObj, fontRendererObj.trimStringToWidth(preview, 220),
                 left + 42, top + 53, Theme.TEXT);
-        drawString(fontRendererObj, "Choose what this rename applies to", left + 14, top + 82, Theme.TEXT_DIM);
+        drawString(fontRendererObj, "Applies to matching SkyBlock item IDs", left + 14, top + 82, Theme.TEXT_DIM);
 
-        drawToggle(left + 14, top + 99, "Item type", NameStudio.isTypeEnabled(), mouseX, mouseY);
-        drawToggle(left + 154, top + 99, "Individual item", NameStudio.isItemEnabled(), mouseX, mouseY);
-        drawString(fontRendererObj, "Editing: " + (individual ? "Individual item" : "Item type"),
-                left + 14, top + 124, Theme.ACCENT);
-
-        drawRect(left + 14, top + 140, right - 14, top + 161, typing ? 0xFF29243A : Theme.PANEL);
-        drawString(fontRendererObj, name + (typing ? "_" : ""), left + 20, top + 147, Theme.TEXT);
-        drawString(fontRendererObj, "Vanilla colours and formatting · no gradients", left + 14, top + 169, Theme.TEXT_DIM);
+        drawRect(left + 14, top + 101, right - 14, top + 123, typing ? 0xFF29243A : Theme.PANEL);
+        drawString(fontRendererObj, name + (typing ? "_" : ""), left + 20, top + 108, Theme.TEXT);
+        drawString(fontRendererObj, "Vanilla colours and formatting · no gradients", left + 14, top + 132, Theme.TEXT_DIM);
 
         String[] codes = {"§f", "§c", "§6", "§e", "§a", "§b", "§9", "§d", "§l", "§o", "§n", "§r"};
         String[] labels = {"White", "Red", "Gold", "Yellow", "Green", "Aqua", "Blue", "Pink", "Bold", "Italic", "Under", "Reset"};
         for (int i = 0; i < codes.length; i++) {
             int col = i % 6, row = i / 6;
-            int x = left + 14 + col * 45, y = top + 185 + row * 16;
+            int x = left + 14 + col * 45, y = top + 149 + row * 16;
             drawRect(x, y, x + 41, y + 13, mouseX >= x && mouseX <= x + 41 && mouseY >= y && mouseY <= y + 13
                     ? Theme.ACCENT_DARK : Theme.PANEL);
             drawCenteredString(fontRendererObj, labels[i], x + 20, y + 3, Theme.TEXT);
@@ -79,14 +65,6 @@ public class NameStudioGUI extends GuiScreen {
         drawButton(left + 96, bottom - 19, 76, "Clear", mouseX, mouseY);
         drawButton(right - 90, bottom - 19, 76, "Close", mouseX, mouseY);
         super.drawScreen(mouseX, mouseY, partialTicks);
-    }
-
-    private void drawToggle(int x, int y, String label, boolean enabled, int mx, int my) {
-        drawRect(x, y, x + 132, y + 19, mx >= x && mx <= x + 132 && my >= y && my <= y + 19
-                ? Theme.ACCENT_DARK : Theme.PANEL);
-        drawString(fontRendererObj, label, x + 6, y + 6, Theme.TEXT);
-        drawString(fontRendererObj, enabled ? "ON" : "OFF", x + 105, y + 6,
-                enabled ? Theme.SUCCESS : Theme.TEXT_DIM);
     }
 
     private void drawButton(int x, int y, int w, String label, int mx, int my) {
@@ -98,34 +76,25 @@ public class NameStudioGUI extends GuiScreen {
     @Override
     protected void mouseClicked(int mx, int my, int button) throws IOException {
         if (button != 0) return;
-        if (my >= top + 99 && my <= top + 118) {
-            if (mx >= left + 14 && mx <= left + 146) NameStudio.setTypeEnabled(!NameStudio.isTypeEnabled());
-            else if (mx >= left + 154 && mx <= left + 286) NameStudio.setItemEnabled(!NameStudio.isItemEnabled());
-        } else if (my >= top + 140 && my <= top + 161 && mx >= left + 14 && mx <= right - 14) {
+        if (my >= top + 101 && my <= top + 123 && mx >= left + 14 && mx <= right - 14) {
             typing = true;
-        } else if (my >= top + 185 && my <= top + 214) {
+        } else if (my >= top + 149 && my <= top + 178) {
             int col = (mx - left - 14) / 45;
-            int row = (my - top - 185) / 16;
+            int row = (my - top - 149) / 16;
             int index = row * 6 + col;
             String[] codes = {"§f", "§c", "§6", "§e", "§a", "§b", "§9", "§d", "§l", "§o", "§n", "§r"};
             if (col >= 0 && col < 6 && row >= 0 && row < 2 && index < codes.length) name += codes[index];
             typing = true;
         } else if (my >= bottom - 20 && my <= bottom - 4) {
             if (mx >= left + 14 && mx <= left + 90) {
-                if (individual) NameStudio.setItemName(stack, slot, name);
-                else NameStudio.setTypeName(stack, name);
+                NameStudio.setItemName(stack, name);
                 mc.displayGuiScreen(null);
             } else if (mx >= left + 96 && mx <= left + 172) {
-                if (individual) NameStudio.setItemName(stack, slot, "");
-                else NameStudio.setTypeName(stack, "");
+                NameStudio.setItemName(stack, "");
                 name = "";
             } else if (mx >= right - 90 && mx <= right - 14) {
                 mc.displayGuiScreen(null);
             }
-        } else if (my >= top + 124 && my <= top + 137) {
-            individual = !individual;
-            String saved = individual ? NameStudio.getItemName(stack, slot) : NameStudio.getTypeName(stack);
-            name = saved == null ? "" : saved;
         } else {
             typing = false;
         }
