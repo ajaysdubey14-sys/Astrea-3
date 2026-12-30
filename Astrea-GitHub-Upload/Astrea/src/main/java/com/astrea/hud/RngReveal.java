@@ -20,6 +20,7 @@ import java.util.Map;
 public final class RngReveal {
     private static final Map<String, String[]> DROPS = new LinkedHashMap<String, String[]>();
     private static ResourceLocation iconTexture;
+    private static int iconTextureHeight = 16;
     private static String label = "";
     private static long startedAt;
     private static boolean soundPlayed;
@@ -92,7 +93,7 @@ public final class RngReveal {
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
         GlStateManager.color(1.0F, 1.0F, 1.0F, fade);
         mc.getTextureManager().bindTexture(iconTexture);
-        Gui.drawModalRectWithCustomSizedTexture(-8, -8, 0.0F, 0.0F, 16, 16, 16.0F, 128.0F);
+        Gui.drawModalRectWithCustomSizedTexture(-8, -8, 0.0F, 0.0F, 16, 16, 16.0F, (float) iconTextureHeight);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.popMatrix();
 
@@ -293,7 +294,20 @@ public final class RngReveal {
         else if (s.contains("critical")) id = "critical_vi";
         else if (s.contains("ender slayer")) id = "ender_slayer_vii";
         if (id == null) return null;
+        iconTextureHeight = textureHeightFor(id);
         return new ResourceLocation("astrea", "textures/gui/rng/" + id + ".png");
+    }
+
+    /** Height of the first 16x16 frame in each bundled animated/static PNG. */
+    private static int textureHeightFor(String id) {
+        if ("warden_heart".equals(id)) return 160;
+        if ("overflux_capacitor".equals(id)) return 512;
+        if ("judgement_core".equals(id)) return 128;
+        if ("etherwarp_merger".equals(id)) return 288;
+        if ("sinful_dice".equals(id)) return 256;
+        if ("inferno_apex".equals(id) || "inferno_vertex".equals(id) || "subzero_inverter".equals(id)) return 64;
+        if ("atom_splitter".equals(id) || "smite_vii".equals(id) || "critical_vi".equals(id) || "ender_slayer_vii".equals(id)) return 128;
+        return 16;
     }
 
     public static String availableDrops() {
