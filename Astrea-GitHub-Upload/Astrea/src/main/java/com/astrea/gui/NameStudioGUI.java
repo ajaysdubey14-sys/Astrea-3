@@ -10,7 +10,7 @@ import java.io.IOException;
 
 /** Compact NEU/SkyHanni-inspired editor using Astrea's existing palette and controls. */
 public class NameStudioGUI extends GuiScreen {
-    private final ItemStack stack;
+    private final ItemStack stack;\n    private final int slot;
     private boolean individual;
     private String name = "";
     private boolean typing;
@@ -107,17 +107,17 @@ public class NameStudioGUI extends GuiScreen {
             typing = true;
         } else if (my >= bottom - 20 && my <= bottom - 4) {
             if (mx >= left + 14 && mx <= left + 90) {
-                if (individual) NameStudio.setItemName(stack, name);
+                if (individual) NameStudio.setItemName(stack, slot, name);
                 else NameStudio.setTypeName(stack, name);
                 mc.displayGuiScreen(null);
             } else if (mx >= left + 96 && mx <= left + 172) {
-                if (individual) NameStudio.setItemName(stack, "");
+                if (individual) NameStudio.setItemName(stack, slot, "");
                 else NameStudio.setTypeName(stack, "");
                 name = "";
             } else if (mx >= right - 90 && mx <= right - 14) mc.displayGuiScreen(null);
         } else if (my >= top + 124 && my <= top + 137) {
             individual = !individual;
-            String saved = individual ? NameStudio.getItemName(stack) : NameStudio.getTypeName(stack);
+            String saved = individual ? NameStudio.getItemName(stack, slot) : NameStudio.getTypeName(stack);
             name = saved == null ? "" : saved;
         } else {
             typing = false;
