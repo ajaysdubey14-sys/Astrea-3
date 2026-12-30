@@ -103,42 +103,68 @@ public final class RngReveal {
     private static void drawRings(int cx, int cy, float angle, float alpha, float progress) {
         GlStateManager.pushMatrix();
         GlStateManager.enableBlend();
-        GlStateManager.disableTexture2D();
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
-        GL11.glLineWidth(1.6F);
+        GlStateManager.disableTexture2D();
+        GL11.glLineWidth(1.35F);
+
+        // Three clean segmented orbits instead of overlapping full ellipses.
         for (int ring = 0; ring < 3; ring++) {
-            float radius = 19.0F + ring * 5.0F + progress * 5.0F;
-            float tilt = ring * 0.72F;
-            float rotation = angle * (ring % 2 == 0 ? 1.0F : -0.8F) + ring * 1.9F;
+            float radius = 20.0F + ring * 7.0F + progress * 3.0F;
+            float rotation = angle * (ring == 1 ? -0.62F : 1.0F) + ring * 47.0F;
             GL11.glPushMatrix();
             GL11.glTranslatef(cx, cy, 0.0F);
             GL11.glRotatef(rotation, 0.0F, 0.0F, 1.0F);
-            GL11.glRotatef((float) Math.toDegrees(tilt), 1.0F, 0.0F, 0.0F);
-            GL11.glBegin(GL11.GL_LINE_LOOP);
-            for (int i = 0; i < 64; i++) {
-                double a = i * Math.PI * 2.0 / 64.0;
-                float shimmer = 0.55F + 0.45F * (float) Math.sin(a * 3.0 + rotation * 0.04);
-                GL11.glColor4f(0.72F * shimmer, 0.48F * shimmer, 1.0F, alpha * 0.82F);
-                GL11.glVertex2d(Math.cos(a) * radius, Math.sin(a) * radius * 0.72);
+            GL11.glBegin(GL11.GL_LINES);
+            for (int segment = 0; segment < 8; segment++) {
+                double a0 = segment * Math.PI * 2.0 / 8.0 + 0.10;
+                double a1 = a0 + Math.PI * 2.0 / 8.0 * 0.58;
+                float pulse = 0.72F + 0.28F * (float)Math.sin(angle * 0.025F + segment);
+                GL11.glColor4f(0.72F * pulse, 0.52F * pulse, 1.0F, alpha * (0.42F + ring * 0.12F));
+                GL11.glVertex2d(Math.cos(a0) * radius, Math.sin(a0) * radius);
+                GL11.glVertex2d(Math.cos(a1) * radius, Math.sin(a1) * radius);
             }
             GL11.glEnd();
             GL11.glPopMatrix();
         }
+
+        // Small orbiting sparks give the reveal motion without obscuring the item.
+        GL11.glPointSize(2.2F);
+        GL11.glBegin(GL11.GL_POINTS);
+        for (int i = 0; i < 12; i++) {
+            double a = angle * 0.012 + i * Math.PI * 2.0 / 12.0;
+            double r = 34.0 + 3.0 * Math.sin(a * 2.0);
+            float sparkle = 0.55F + 0.45F * (float)Math.sin(a * 3.0 + angle * 0.03);
+            GL11.glColor4f(0.78F, 0.62F * sparkle, 1.0F, alpha * 0.85F);
+            GL11.glVertex2d(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+        }
+        GL11.glEnd();
+
         GlStateManager.enableTexture2D();
         GlStateManager.disableBlend();
+        GlStateManager.color(1F, 1F, 1F, 1F);
         GlStateManager.popMatrix();
     }
 
     private static ItemStack iconFor(String name) {
         String s = name.toLowerCase(Locale.ROOT);
-        if (s.contains("heart") || s.contains("core") || s.contains("apex")) return new ItemStack(Items.nether_star);
-        if (s.contains("rune") || s.contains("dice") || s.contains("etherwarp")) return new ItemStack(Items.ender_eye);
-        if (s.contains("capacitor") || s.contains("vertex") || s.contains("inverter")) return new ItemStack(Items.redstone);
-        if (s.contains("blade") || s.contains("splitter")) return new ItemStack(Items.diamond_sword);
-        if (s.contains("web") || s.contains("mosquito") || s.contains("swatter")) return new ItemStack(Items.string);
-        if (s.contains("egg") || s.contains("talisman") || s.contains("horror")) return new ItemStack(Items.emerald);
+        // Use distinct, intentional vanilla stand-ins; never show an emerald for Overflux.
+        if (s.contains("overflux")) return new ItemStack(Items.redstone_block);
+        if (s.contains("judgement core") || s.contains("warden heart") || s.contains("inferno apex"))
+            return new ItemStack(Items.nether_star);
+        if (s.contains("capacitor") || s.contains("vertex") || s.contains("inverter"))
+            return new ItemStack(Items.redstone);
+        if (s.contains("atom splitter") || s.contains("scythe blade"))
+            return new ItemStack(Items.diamond_sword);
+        if (s.contains("rune")) return new ItemStack(Items.enchanted_book);
+        if (s.contains("dice")) return new ItemStack(Items.spawn_egg);
+        if (s.contains("etherwarp")) return new ItemStack(Items.ender_eye);
+        if (s.contains("web") || s.contains("mosquito") || s.contains("swatter"))
+            return new ItemStack(Items.string);
+        if (s.contains("egg")) return new ItemStack(Items.ghast_tear);
+        if (s.contains("talisman")) return new ItemStack(Items.golden_apple);
         if (s.contains("distillate") || s.contains("potion")) return new ItemStack(Items.potionitem);
         if (s.contains("catalyst") || s.contains("smite")) return new ItemStack(Items.diamond);
+        if (s.contains("horror")) return new ItemStack(Items.skull, 1, 2);
         return new ItemStack(Items.diamond);
     }
 
