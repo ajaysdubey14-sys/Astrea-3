@@ -29,7 +29,7 @@ public final class GalaxySkyRenderer extends IRenderHandler {
         GL11.glDisable(GL11.GL_ALPHA_TEST);
         GL11.glDisable(GL11.GL_BLEND);
         GL11.glEnable(GL11.GL_TEXTURE_2D);
-        GL11.glEnable(GL11.GL_DEPTH_TEST);
+        GL11.glDisable(GL11.GL_DEPTH_TEST);
         GL11.glDepthMask(false);
         GL11.glDisable(GL11.GL_CULL_FACE);
         GL11.glColor4f(1F, 1F, 1F, 1F);
@@ -72,7 +72,7 @@ public final class GalaxySkyRenderer extends IRenderHandler {
         }
 
         for (int y = 0; y < HEIGHT; y++) {
-            double ny = (y - HEIGHT * 0.5D) / (HEIGHT * 0.5D);
+            double ny = (y - HEIGHT * 0.27D) / (HEIGHT * 0.5D);
             for (int x = 0; x < WIDTH; x++) {
                 double nx = (x - WIDTH * 0.5D) / (WIDTH * 0.5D);
                 double r = Math.sqrt(nx * nx * 1.55D + ny * ny * 0.72D);
