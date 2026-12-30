@@ -7,7 +7,8 @@ import com.astrea.core.Features;
 import com.astrea.feature.ActivityLog;
 import com.astrea.feature.Category;
 import com.astrea.feature.Feature;
-import com.astrea.feature.Setting;\nimport com.astrea.feature.ReminderManager;
+import com.astrea.feature.Setting;
+import com.astrea.feature.ReminderManager;
 import com.astrea.hud.HudEditor;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.renderer.GlStateManager;
@@ -123,6 +124,8 @@ public class AstreaGUI extends GuiScreen {
             drawAbout(x, y, w);
         } else if (category == Category.TIMERS) {
             drawTimers(x, y, w, mouseX, mouseY);
+        } else if (category == Category.NOTIFICATIONS) {
+            drawReminders(x, y, w, mouseX, mouseY);
         } else {
             drawList(featuresForCategory(category), "No features here yet. They arrive in a later phase.",
                     x, y, w, mouseX, mouseY);
