@@ -7,7 +7,6 @@ import com.astrea.events.KeyEvents;
 import com.astrea.events.TickEvents;
 import com.astrea.events.WorldEvents;
 import com.astrea.hud.HudRenderer;
-import com.astrea.capes.CapeRenderer;
 import net.minecraftforge.client.ClientCommandHandler;
 import net.minecraftforge.common.MinecraftForge;
 import org.apache.logging.log4j.Logger;
@@ -35,7 +34,6 @@ public final class AstreaCore {
     }
 
     public void init() {
-        CapeRenderer.install();
         MinecraftForge.EVENT_BUS.register(new ChatEvents());
         MinecraftForge.EVENT_BUS.register(new TickEvents());
         MinecraftForge.EVENT_BUS.register(new WorldEvents());
