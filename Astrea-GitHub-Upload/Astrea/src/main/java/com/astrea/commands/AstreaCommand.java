@@ -50,7 +50,7 @@ public class AstreaCommand extends CommandBase {
         } else if (sub.equals("nc") || sub.equals("namechange")) {
             ItemStack held = Minecraft.getMinecraft().thePlayer == null ? null : Minecraft.getMinecraft().thePlayer.getHeldItem();
             if (held == null) ChatUtils.send("Hold an item in your main hand first.");
-            else TickEvents.open(new NameStudioGUI(held, Minecraft.getMinecraft().thePlayer.inventory.currentItem));
+            else TickEvents.open(new NameStudioGUI(held));
         } else if (sub.equals("hud")) {
             TickEvents.open(new HudEditor());
         } else if (sub.equals("timer")) {
