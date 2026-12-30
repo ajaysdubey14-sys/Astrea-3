@@ -50,8 +50,8 @@ public class AstreaCommand extends CommandBase {
             TickEvents.open(new HudEditor());
         } else if (sub.equals("timer")) {
             timer(sender, args);
-        } else if (sub.equals("rngtest")) {
-            rngTest(args);
+        } else if (sub.equals("countdown")) {
+            countdown(args);
         } else if (sub.equals("reload")) {
             AstreaCore.get().config().load();
             ChatUtils.send("Config reloaded");
