@@ -8,19 +8,23 @@ import org.lwjgl.input.Keyboard;
 
 import java.io.IOException;
 
-/** Compact NEU/SkyHanni-inspired editor using Astrea's existing palette and controls. */
+/** Compact NEU/SkyHanni-inspired editor using Astrea's shared palette. */
 public class NameStudioGUI extends GuiScreen {
-    private final ItemStack stack;\n    private final int slot;
+    private final ItemStack stack;
+    private final int slot;
     private boolean individual;
     private String name = "";
     private boolean typing;
     private int left, top, right, bottom;
 
-    public NameStudioGUI(ItemStack stack) {
+    public NameStudioGUI(ItemStack stack, int slot) {
         this.stack = stack.copy();
-        String saved = NameStudio.getItemName(stack);
-        if (saved != null) { individual = true; name = saved; }
-        else {
+        this.slot = slot;
+        String saved = NameStudio.getItemName(stack, slot);
+        if (saved != null) {
+            individual = true;
+            name = saved;
+        } else {
             saved = NameStudio.getTypeName(stack);
             if (saved != null) name = saved;
         }
@@ -48,7 +52,8 @@ public class NameStudioGUI extends GuiScreen {
         net.minecraft.client.renderer.RenderHelper.enableGUIStandardItemLighting();
         itemRender.renderItemAndEffectIntoGUI(stack, left + 16, top + 48);
         net.minecraft.client.renderer.RenderHelper.disableStandardItemLighting();
-        drawString(fontRendererObj, fontRendererObj.trimStringToWidth(stack.getDisplayName(), 220),
+        String preview = name.isEmpty() ? stack.getDisplayName() : name;
+        drawString(fontRendererObj, fontRendererObj.trimStringToWidth(preview, 220),
                 left + 42, top + 53, Theme.TEXT);
         drawString(fontRendererObj, "Choose what this rename applies to", left + 14, top + 82, Theme.TEXT_DIM);
 
@@ -114,7 +119,9 @@ public class NameStudioGUI extends GuiScreen {
                 if (individual) NameStudio.setItemName(stack, slot, "");
                 else NameStudio.setTypeName(stack, "");
                 name = "";
-            } else if (mx >= right - 90 && mx <= right - 14) mc.displayGuiScreen(null);
+            } else if (mx >= right - 90 && mx <= right - 14) {
+                mc.displayGuiScreen(null);
+            }
         } else if (my >= top + 124 && my <= top + 137) {
             individual = !individual;
             String saved = individual ? NameStudio.getItemName(stack, slot) : NameStudio.getTypeName(stack);
@@ -126,15 +133,24 @@ public class NameStudioGUI extends GuiScreen {
 
     @Override
     protected void keyTyped(char typed, int key) throws IOException {
-        if (key == Keyboard.KEY_ESCAPE) { mc.displayGuiScreen(null); return; }
-        if (!typing) { super.keyTyped(typed, key); return; }
+        if (key == Keyboard.KEY_ESCAPE) {
+            mc.displayGuiScreen(null);
+            return;
+        }
+        if (!typing) {
+            super.keyTyped(typed, key);
+            return;
+        }
         if (key == Keyboard.KEY_BACK) {
             if (!name.isEmpty()) name = name.substring(0, name.length() - 1);
-        } else if (ChatAllowedCharacters.isAllowedCharacter(typed) && name.length() < 64) name += typed;
+        } else if (ChatAllowedCharacters.isAllowedCharacter(typed) && name.length() < 64) {
+            name += typed;
+        }
     }
 
     @Override
     public void onGuiClosed() { Keyboard.enableRepeatEvents(false); }
+
     @Override
     public boolean doesGuiPauseGame() { return false; }
 }
