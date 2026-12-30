@@ -85,10 +85,10 @@ public final class NameStudio {
     }
 
     /** Includes the stack's own NBT so distinct uniquely-tagged items can be renamed separately. */
-    public static String itemKey(ItemStack stack) {
+    public static String itemKey(ItemStack stack, int slot) {
         if (stack == null) return "";
         String nbt = stack.hasTagCompound() ? stack.getTagCompound().toString() : "";
-        return typeKey(stack) + "#" + nbt;
+        return slot + "|" + typeKey(stack) + "#" + nbt;
     }
 
     public static String getTypeName(ItemStack stack) {
@@ -119,7 +119,7 @@ public final class NameStudio {
     public void onTooltip(ItemTooltipEvent event) {
         if (event.itemStack == null) return;
         load();
-        String custom = itemEnabled ? ITEM_NAMES.get(itemKey(event.itemStack)) : null;
+        int slot = -1;\n        net.minecraft.client.entity.EntityPlayerSP player = net.minecraft.client.Minecraft.getMinecraft().thePlayer;\n        if (player != null) {\n            for (int i = 0; i < player.inventory.mainInventory.length; i++) {\n                if (player.inventory.mainInventory[i] == event.itemStack) { slot = i; break; }\n            }\n        }\n        String custom = itemEnabled && slot >= 0 ? ITEM_NAMES.get(itemKey(event.itemStack, slot)) : null;
         if (custom == null && typeEnabled) custom = TYPE_NAMES.get(typeKey(event.itemStack));
         if (custom != null && !event.toolTip.isEmpty()) event.toolTip.set(0, custom);
     }
