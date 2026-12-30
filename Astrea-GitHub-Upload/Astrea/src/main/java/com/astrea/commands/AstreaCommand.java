@@ -6,6 +6,7 @@ import com.astrea.events.TickEvents;
 import com.astrea.feature.Category;
 import com.astrea.feature.Feature;
 import com.astrea.feature.TimerManager;
+import com.astrea.feature.ReminderManager;
 import com.astrea.compatibility.FakepixelDetector;
 import com.astrea.gui.AstreaGUI;
 import com.astrea.hud.HudEditor;
@@ -23,7 +24,7 @@ public class AstreaCommand extends CommandBase {
 
     @Override
     public String getCommandUsage(ICommandSender sender) {
-        return "/astrea [slayer|dungeon|hud|timer|rngtest|reload|reset|debug|toggle <feature>]";
+        return "/astrea [slayer|dungeon|hud|timer|countdown|reload|reset|debug|toggle <feature>]";
     }
 
     @Override
@@ -67,18 +68,32 @@ public class AstreaCommand extends CommandBase {
         }
     }
 
-    private void rngTest(String[] args) {
+    private void countdown(String[] args) {
         if (args.length < 3) {
-            ChatUtils.send("Usage: /astrea rngtest <slayer> <drop name>");
-            ChatUtils.send("Slayers: revenant, tarantula, sven, voidgloom, inferno");
-            String[] lines = com.astrea.hud.RngReveal.availableDrops().split("\\n");
-            for (String line : lines) ChatUtils.send(line);
+            ChatUtils.send("Usage: /astrea countdown <1-5> <time|0 to clear>");
             return;
         }
-        String slayer = args[1].toLowerCase(java.util.Locale.ROOT);
-        String drop = join(args, 2);
-        ChatUtils.send(com.astrea.hud.RngReveal.test(slayer, drop));
+        int slot;
+        try { slot = Integer.parseInt(args[1]); }
+        catch (NumberFormatException e) { ChatUtils.send("Countdown slot must be 1 to 5"); return; }
+        if (slot < 1 || slot > 5) { ChatUtils.send("Countdown slot must be 1 to 5"); return; }
+        if ("0".equals(args[2])) {
+            ChatUtils.send(ReminderManager.clearCountdown(slot) ? "Cleared reminder slot " + slot : "Slot " + slot + " is already empty");
+            return;
+        }
+        long seconds = ReminderManager.parseDuration(join(args, 2));
+        if (seconds <= 0 || seconds > 21600) {
+            ChatUtils.send("Use a valid duration from 1s up to 6h (e.g. 15m or 1h30m)");
+            return;
+        }
+        if (!FakepixelDetector.onSkyblock()) { ChatUtils.send("Countdown reminders can only be started in SkyBlock"); return; }
+        if (!ReminderManager.startCountdown(slot, seconds)) {
+            ChatUtils.send("Reminder slot " + slot + " is occupied. Clear it with /astrea countdown " + slot + " 0 first.");
+            return;
+        }
+        ChatUtils.send("Started hidden reminder " + slot + " for " + join(args, 2));
     }
+
     private void timer(ICommandSender sender, String[] args) {
         if (!Features.timers.enabled()) {
             ChatUtils.send("Enable the Timers feature first: /astrea toggle timers");
