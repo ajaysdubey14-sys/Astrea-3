@@ -9,7 +9,7 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.GlStateManager;
 
-import java.util.List;
+import java.util.Collection;
 
 public final class ReminderManager {
     private static final long[] END = new long[5];
@@ -33,11 +33,6 @@ public final class ReminderManager {
         OCCUPIED[slot - 1] = false;
         END[slot - 1] = 0L;
         return true;
-    }
-
-    public static long remainingSeconds(int slot) {
-        if (!occupied(slot)) return 0L;
-        return Math.max(0L, (END[slot - 1] - System.currentTimeMillis() + 999L) / 1000L);
     }
 
     public static long remainingSeconds(int slot) {
@@ -100,7 +95,7 @@ public final class ReminderManager {
         ScoreObjective objective = mc.theWorld.getScoreboard().getObjectiveInDisplaySlot(1);
         if (objective == null) return "";
         StringBuilder b = new StringBuilder(EnumChatFormatting.getTextWithoutFormattingCodes(objective.getDisplayName()));
-        List<Score> scores = mc.theWorld.getScoreboard().getSortedScores(objective);
+        Collection<Score> scores = mc.theWorld.getScoreboard().getSortedScores(objective);
         int count = 0;
         for (Score score : scores) {
             if (score.getPlayerName().startsWith("#") || count++ >= 15) continue;
