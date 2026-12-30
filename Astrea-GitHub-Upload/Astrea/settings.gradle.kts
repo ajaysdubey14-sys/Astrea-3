@@ -1,7 +1,9 @@
 pluginManagement {
     repositories {
-        maven("https://repo.polyfrost.cc/releases/")
+        // Resolve common transitive plugin dependencies from Maven Central first.
+        // Polyfrost's repository can serve plugin metadata while missing some JARs.
         mavenCentral()
+        maven("https://repo.polyfrost.cc/releases/")
         gradlePluginPortal()
         maven("https://oss.sonatype.org/content/repositories/snapshots")
         maven("https://maven.architectury.dev/")
