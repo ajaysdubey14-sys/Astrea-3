@@ -52,6 +52,8 @@ public final class Features {
     public static Setting.Text[] locationMessages = new Setting.Text[5];
     public static Feature goalBoard;
     public static Setting.Text[] goalTasks = new Setting.Text[5];
+    public static Feature customSky;
+    public static Setting.Choice skyPreset;
 
     private Features() {}
 
@@ -242,6 +244,14 @@ public final class Features {
                 "How often the server is checked", Category.PERFORMANCE, false, true));
         detectionTicks = performance.add(new Setting.Slider("ticks", "Check every (ticks)",
                 "20 ticks is one second", 10, 100, 10, 20));
+
+        customSky = REGISTRY.register(new Feature("customSky", "Custom Sky",
+                "Change only the sky colour; shadows, clouds and fog stay unchanged",
+                Category.GENERAL, true, true).inSection("Visuals"));
+        skyPreset = customSky.add(new Setting.Choice("preset", "Sky preset",
+                "Cherry, Aether Blue, Vanilla, Galaxy Night or Vanilla Night", 2,
+                "Cherry", "Aether Blue", "Vanilla", "Galaxy Night", "Vanilla Night"));
+        skyPreset.section = "Visuals";
     }
 
     private static List<String> mergeSlayerLines() {
