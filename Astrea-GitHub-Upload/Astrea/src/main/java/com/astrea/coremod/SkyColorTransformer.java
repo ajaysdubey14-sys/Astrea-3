@@ -24,19 +24,24 @@ public final class SkyColorTransformer implements IClassTransformer {
         boolean changed = false;
 
         for (MethodNode method : node.methods) {
-            boolean skyMethod = "getSkyColor".equals(method.name)
-                    || "func_76562_b".equals(method.name)
-                    || "a".equals(method.name);
-            if (!skyMethod || !method.desc.contains("F)")) {
+            boolean skyMethod = ("getSkyColor".equals(method.name)
+                    || "func_76562_b".equals(method.name)) && method.desc.endsWith(")Lnet/minecraft/util/Vec3;");
+            boolean starMethod = ("getStarBrightness".equals(method.name)
+                    || "func_76563_a".equals(method.name)) && "(F)F".equals(method.desc);
+            if (!skyMethod && !starMethod) {
                 continue;
             }
 
             for (AbstractInsnNode instruction = method.instructions.getFirst();
                  instruction != null; instruction = instruction.getNext()) {
-                if (instruction.getOpcode() == Opcodes.ARETURN) {
+                if (skyMethod && instruction.getOpcode() == Opcodes.ARETURN) {
                     method.instructions.insertBefore(instruction, new MethodInsnNode(
                             Opcodes.INVOKESTATIC, HANDLER, "override",
                             "(Lnet/minecraft/util/Vec3;)Lnet/minecraft/util/Vec3;", false));
+                    changed = true;
+                } else if (starMethod && instruction.getOpcode() == Opcodes.FRETURN) {
+                    method.instructions.insertBefore(instruction, new MethodInsnNode(
+                            Opcodes.INVOKESTATIC, HANDLER, "overrideStarBrightness", "(F)F", false));
                     changed = true;
                 }
             }
