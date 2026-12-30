@@ -9,6 +9,9 @@ import com.astrea.feature.TimerManager;
 import com.astrea.feature.ReminderManager;
 import com.astrea.compatibility.FakepixelDetector;
 import com.astrea.gui.AstreaGUI;
+import com.astrea.gui.NameStudioGUI;
+import net.minecraft.client.Minecraft;
+import net.minecraft.item.ItemStack;
 import com.astrea.hud.HudEditor;
 import com.astrea.utils.ChatUtils;
 import net.minecraft.command.CommandBase;
@@ -24,7 +27,7 @@ public class AstreaCommand extends CommandBase {
 
     @Override
     public String getCommandUsage(ICommandSender sender) {
-        return "/astrea [slayer|hud|timer|countdown|reload|reset|debug|toggle <feature>]";
+        return "/astrea [nc|namechange|slayer|hud|timer|countdown|reload|reset|debug|toggle <feature>]";
     }
 
     @Override
@@ -44,6 +47,10 @@ public class AstreaCommand extends CommandBase {
             TickEvents.open(new AstreaGUI());
         } else if (sub.equals("slayer")) {
             TickEvents.open(new AstreaGUI(Category.SLAYER));
+        } else if (sub.equals("nc") || sub.equals("namechange")) {
+            ItemStack held = Minecraft.getMinecraft().thePlayer == null ? null : Minecraft.getMinecraft().thePlayer.getHeldItem();
+            if (held == null) ChatUtils.send("Hold an item in your main hand first.");
+            else TickEvents.open(new NameStudioGUI(held));
         } else if (sub.equals("hud")) {
             TickEvents.open(new HudEditor());
         } else if (sub.equals("timer")) {
