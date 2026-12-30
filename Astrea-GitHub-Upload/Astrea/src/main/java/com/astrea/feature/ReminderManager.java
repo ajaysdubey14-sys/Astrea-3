@@ -123,7 +123,7 @@ public final class ReminderManager {
     }
 
     public static void render(int width, int height) {
-        if (popup == null || System.currentTimeMillis() >= popupUntil) return;
+        if (Features.reminders == null || !Features.reminders.enabled() || popup == null || System.currentTimeMillis() >= popupUntil) return;
         Minecraft mc = Minecraft.getMinecraft();
         FontRenderer font = mc.fontRendererObj;
         float scale = (float) Features.reminderSize.get();
