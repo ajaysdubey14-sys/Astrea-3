@@ -24,7 +24,7 @@ public class AstreaCommand extends CommandBase {
 
     @Override
     public String getCommandUsage(ICommandSender sender) {
-        return "/astrea [slayer|dungeon|hud|timer|countdown|reload|reset|debug|toggle <feature>]";
+        return "/astrea [slayer|hud|timer|countdown|reload|reset|debug|toggle <feature>]";
     }
 
     @Override
@@ -44,8 +44,6 @@ public class AstreaCommand extends CommandBase {
             TickEvents.open(new AstreaGUI());
         } else if (sub.equals("slayer")) {
             TickEvents.open(new AstreaGUI(Category.SLAYER));
-        } else if (sub.equals("dungeon")) {
-            TickEvents.open(new AstreaGUI(Category.DUNGEONS));
         } else if (sub.equals("hud")) {
             TickEvents.open(new HudEditor());
         } else if (sub.equals("timer")) {
