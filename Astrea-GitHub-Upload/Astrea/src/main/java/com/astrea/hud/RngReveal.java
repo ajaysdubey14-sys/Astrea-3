@@ -56,13 +56,13 @@ public final class RngReveal {
         }
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null) {
-            stack = null;
+            iconTexture = null;
             return;
         }
         double duration = Features.rngRevealDuration == null ? 1.5 : Features.rngRevealDuration.get();
         double t = (System.currentTimeMillis() - startedAt) / (duration * 1000.0);
         if (t >= 1.0) {
-            stack = null;
+            iconTexture = null;
             return;
         }
         float fade = t < 0.78 ? 1.0F : (float) Math.max(0.0, (1.0 - t) / 0.22);
