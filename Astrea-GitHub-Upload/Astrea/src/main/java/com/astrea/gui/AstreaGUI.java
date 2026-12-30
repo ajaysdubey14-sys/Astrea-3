@@ -29,7 +29,7 @@ public class AstreaGUI extends GuiScreen {
     private static final ResourceLocation LOGO = new ResourceLocation(Astrea.MODID, "logo.png");
     private static final ResourceLocation MARIN_CAPE = new ResourceLocation(Astrea.MODID, "textures/capes/marin.png");
     private static final ResourceLocation REZE_CAPE = new ResourceLocation(Astrea.MODID, "textures/capes/reze.png");
-    private int selectedCape = 0;
+    private static int selectedCape = 0;
     private static final String[] SWATCHES = {"FFFFFF", "A78BFA", "69D9A5", "F3C969", "F17486", "111019"};
     private static final int ROW = 22;
 
@@ -553,7 +553,7 @@ public class AstreaGUI extends GuiScreen {
         drawCenteredString(fontRendererObj, subtitle, x + w / 2, y + h - 13, Theme.TEXT_DIM);
         if (selected) drawRect(x + 5, y + 5, x + 7, y + h - 5, Theme.ACCENT);
         hits.add(new Hit(x, y, w, h, new Action() {
-            public void run(int mx) { selectedCape = capeId; }
+            public void run(int mx) { selectedCape = capeId; com.astrea.capes.CapeRenderer.setSelectedCape(capeId); }
         }));
     }
 
