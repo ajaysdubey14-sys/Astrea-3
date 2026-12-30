@@ -262,7 +262,7 @@ public final class RngReveal {
     private static ItemStack iconFor(String name) {
         String s = name.toLowerCase(Locale.ROOT);
         // Use distinct, intentional vanilla stand-ins; never show an emerald for Overflux.
-        if (s.contains("overflux")) return new ItemStack(Items.redstone_block);
+        if (s.contains("overflux")) return new ItemStack(Items.redstone);
         if (s.contains("judgement core") || s.contains("warden heart") || s.contains("inferno apex"))
             return new ItemStack(Items.nether_star);
         if (s.contains("capacitor") || s.contains("vertex") || s.contains("inverter"))
