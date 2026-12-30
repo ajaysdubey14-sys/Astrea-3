@@ -7,7 +7,7 @@ import com.astrea.core.Features;
 import com.astrea.feature.ActivityLog;
 import com.astrea.feature.Category;
 import com.astrea.feature.Feature;
-import com.astrea.feature.Setting;
+import com.astrea.feature.Setting;\nimport com.astrea.feature.ReminderManager;
 import com.astrea.hud.HudEditor;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.renderer.GlStateManager;
@@ -504,6 +504,39 @@ public class AstreaGUI extends GuiScreen {
         button(x + 96, rowY + 2, 90, "Restart all", mouseX, mouseY, new Action() {
             public void run(int mx) { for (int i = 1; i <= 5; i++) com.astrea.feature.TimerManager.restart(i); }
         });
+    }
+
+    private void drawReminders(int x, int y, int w, int mouseX, int mouseY) {
+        drawString(fontRendererObj, "REMINDER SLOTS", x + 2, y + 2, Theme.ACCENT);
+        drawString(fontRendererObj, "Hidden countdowns · text-only alerts · max 6 hours", x + 2, y + 13, Theme.TEXT_DIM);
+        button(x + w - 102, y + 1, 100, "Edit appearance", mouseX, mouseY, new Action() {
+            public void run(int mx) { show(Category.NOTIFICATIONS, Features.reminders); }
+        });
+        int rowY = y + 32;
+        for (int slot = 1; slot <= 5; slot++) {
+            final int number = slot;
+            boolean active = ReminderManager.occupied(slot);
+            drawRect(x, rowY, x + w, rowY + 29, Theme.PANEL);
+            drawString(fontRendererObj, "Countdown " + slot, x + 7, rowY + 5, Theme.TEXT);
+            String state = active ? "RUNNING · " + formatReminderTime(ReminderManager.remainingSeconds(slot)) : "EMPTY";
+            drawString(fontRendererObj, state, x + 7, rowY + 17, active ? Theme.SUCCESS : Theme.TEXT_DIM);
+            if (active) {
+                button(x + w - 58, rowY + 7, 51, "Remove", mouseX, mouseY, new Action() {
+                    public void run(int mx) { ReminderManager.clearCountdown(number); }
+                });
+            }
+            rowY += 33;
+        }
+        drawString(fontRendererObj, "Start: /astrea countdown <slot> <time>", x + 2, rowY + 2, Theme.TEXT_DIM);
+        drawString(fontRendererObj, "Clear: /astrea countdown <slot> 0", x + 2, rowY + 13, Theme.TEXT_DIM);
+        drawString(fontRendererObj, "Location triggers and universal message are in Edit appearance.", x + 2, rowY + 24, Theme.TEXT_DIM);
+    }
+
+    private static String formatReminderTime(long seconds) {
+        long hours = seconds / 3600L;
+        long minutes = (seconds % 3600L) / 60L;
+        long secs = seconds % 60L;
+        return hours > 0 ? hours + "h " + minutes + "m" : minutes > 0 ? minutes + "m " + secs + "s" : secs + "s";
     }
 
     private void drawAbout(int x, int y, int w) {
