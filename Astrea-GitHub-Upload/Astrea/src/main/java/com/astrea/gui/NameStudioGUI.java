@@ -29,9 +29,9 @@ public class NameStudioGUI extends GuiScreen {
     @Override
     public void initGui() {
         left = (width - 300) / 2;
-        top = (height - 218) / 2;
+        top = (height - 240) / 2;
         right = left + 300;
-        bottom = top + 218;
+        bottom = top + 240;
         Keyboard.enableRepeatEvents(true);
     }
 
