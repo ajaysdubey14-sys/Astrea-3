@@ -3,6 +3,7 @@ package com.astrea.hud;
 import com.astrea.core.AstreaCore;
 import com.astrea.core.Features;
 import com.astrea.feature.Feature;
+import com.astrea.feature.ReminderManager;
 import com.astrea.gui.Theme;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -62,7 +63,7 @@ public class HudRenderer {
                 }
             }
         }
-        if (toast != null && System.currentTimeMillis() < toastUntil) {
+        ReminderManager.render(screen.getScaledWidth(), screen.getScaledHeight());\n        if (toast != null && System.currentTimeMillis() < toastUntil) {
             int w = mc.fontRendererObj.getStringWidth(toast) + 16;
             int left = screen.getScaledWidth() - w - 6;
             Gui.drawRect(left, 6, left + w, 26, Theme.BACKGROUND);
