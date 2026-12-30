@@ -281,7 +281,8 @@ public final class RngReveal {
         else if (s.contains("couture")) id = "couture_rune";
         else if (s.contains("bite rune")) id = "bite_rune";
         else if (s.contains("rune")) id = "bite_rune";
-        else if (s.contains("sinful dice") || s.contains("archfiend dice")) id = "sinful_dice";
+        else if (s.contains("archfiend dice")) id = "archfiend_dice";
+        else if (s.contains("sinful dice")) id = "sinful_dice";
         else if (s.contains("etherwarp")) id = "etherwarp_merger";
         else if (s.contains("digested mosquito") || s.contains("mosquito")) id = "digested_mosquito";
         else if (s.contains("fly swatter") || s.contains("swatter")) id = "fly_swatter";
@@ -306,7 +307,7 @@ public final class RngReveal {
         if ("etherwarp_merger".equals(id)) return 288;
         if ("sinful_dice".equals(id)) return 256;
         if ("inferno_apex".equals(id) || "inferno_vertex".equals(id) || "subzero_inverter".equals(id)) return 64;
-        if ("atom_splitter".equals(id) || "smite_vii".equals(id) || "critical_vi".equals(id) || "ender_slayer_vii".equals(id)) return 128;
+        if ("archfiend_dice".equals(id) || "smite_vii".equals(id) || "critical_vi".equals(id) || "ender_slayer_vii".equals(id)) return 128;
         return 16;
     }
 
