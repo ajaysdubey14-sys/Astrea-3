@@ -84,7 +84,6 @@ public final class SlayerTracker {
             drops = rngCounts.get(type);
             lastDrop = line.trim();
             if (Features.slayerDropAlerts.value) ActivityLog.add("Slayer RNG drop: " + lastDrop);
-            com.astrea.hud.RngReveal.trigger(lastDrop);
         }
     }
 
