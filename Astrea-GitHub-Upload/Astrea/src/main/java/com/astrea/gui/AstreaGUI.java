@@ -27,9 +27,6 @@ import java.util.List;
 
 public class AstreaGUI extends GuiScreen {
     private static final ResourceLocation LOGO = new ResourceLocation(Astrea.MODID, "logo.png");
-    private static final ResourceLocation MARIN_CAPE = new ResourceLocation(Astrea.MODID, "textures/capes/marin.png");
-    private static final ResourceLocation REZE_CAPE = new ResourceLocation(Astrea.MODID, "textures/capes/reze.png");
-    private static int selectedCape = 0;
     private static final String[] SWATCHES = {"FFFFFF", "A78BFA", "69D9A5", "F3C969", "F17486", "111019"};
     private static final int ROW = 22;
 
@@ -126,8 +123,6 @@ public class AstreaGUI extends GuiScreen {
             drawAbout(x, y, w);
         } else if (category == Category.TIMERS) {
             drawTimers(x, y, w, mouseX, mouseY);
-        } else if (category == Category.CAPES) {
-            drawCapes(x, y, w);
         } else {
             drawList(featuresForCategory(category), "No features here yet. They arrive in a later phase.",
                     x, y, w, mouseX, mouseY);
@@ -140,7 +135,7 @@ public class AstreaGUI extends GuiScreen {
     }
 
     private void drawSidebar(int mouseX, int mouseY) {
-        Category[] nav = {Category.HOME, Category.GENERAL, Category.SLAYER, Category.TIMERS, Category.CAPES,
+        Category[] nav = {Category.HOME, Category.GENERAL, Category.SLAYER, Category.TIMERS,
                 Category.HUD_EDITOR, Category.NOTIFICATIONS, Category.PERFORMANCE, Category.ABOUT};
         int step = Math.min(27, Math.max(22, (bottom - top - 48) / nav.length));
         int y = top + 42;
@@ -200,7 +195,6 @@ public class AstreaGUI extends GuiScreen {
             case GENERAL: return Items.redstone;
             case SLAYER: return Items.diamond_sword;
             case TIMERS: return Items.clock;
-            case CAPES: return Items.banner;
             case DUNGEONS: return Items.skull;
             case MAP: return Items.filled_map;
             case SECRETS: return Item.getItemFromBlock(Blocks.chest);
@@ -510,51 +504,6 @@ public class AstreaGUI extends GuiScreen {
         button(x + 96, rowY + 2, 90, "Restart all", mouseX, mouseY, new Action() {
             public void run(int mx) { for (int i = 1; i <= 5; i++) com.astrea.feature.TimerManager.restart(i); }
         });
-    }
-
-    private void drawCapes(int x, int y, int w) {
-        drawString(fontRendererObj, "ASTREA CAPE COLLECTION", x + 2, y + 2, Theme.ACCENT);
-        drawString(fontRendererObj, "Original designs · preview gallery", x + 2, y + 14, Theme.TEXT_DIM);
-        y += 31;
-
-        int gap = 10;
-        int cardW = (w - gap) / 2;
-        int cardH = Math.min(190, bottom - y - 42);
-        cardH = Math.max(150, cardH);
-        drawCapeCard(x, y, cardW, cardH, MARIN_CAPE, "MARIN", "Pink · bow · sakura",
-                selectedCape == 1, 1);
-        drawCapeCard(x + cardW + gap, y, cardW, cardH, REZE_CAPE, "REZE", "Midnight · lily · violet",
-                selectedCape == 2, 2);
-
-        y += cardH + 10;
-        drawString(fontRendererObj, selectedCape == 1 ? "Selected: Marin" :
-                selectedCape == 2 ? "Selected: Reze" : "Select a cape to preview its details",
-                x + 2, y, Theme.HIGHLIGHT);
-        y += 14;
-        fontRendererObj.drawSplitString(
-                "Preview only for now — wearing capes and sharing them between ASTREA users are not connected yet.",
-                x + 2, y, w - 4, Theme.TEXT_DIM);
-    }
-
-    private void drawCapeCard(int x, int y, int w, int h, ResourceLocation texture,
-                              String name, String subtitle, boolean selected, final int capeId) {
-        drawRect(x, y, x + w, y + h, selected ? 0xFF302840 : Theme.PANEL);
-        drawRect(x, y, x + w, y + 2, selected ? Theme.ACCENT : 0xFF393344);
-        int imageW = Math.min(64, w - 16);
-        int imageH = Math.min(128, h - 38);
-        int imageX = x + (w - imageW) / 2;
-        int imageY = y + 8;
-        GlStateManager.color(1F, 1F, 1F, 1F);
-        GlStateManager.enableBlend();
-        mc.getTextureManager().bindTexture(texture);
-        drawModalRectWithCustomSizedTexture(imageX, imageY, 0, 0, imageW, imageH, 64, 128);
-        GlStateManager.disableBlend();
-        drawCenteredString(fontRendererObj, name, x + w / 2, y + h - 24, Theme.HIGHLIGHT);
-        drawCenteredString(fontRendererObj, subtitle, x + w / 2, y + h - 13, Theme.TEXT_DIM);
-        if (selected) drawRect(x + 5, y + 5, x + 7, y + h - 5, Theme.ACCENT);
-        hits.add(new Hit(x, y, w, h, new Action() {
-            public void run(int mx) { selectedCape = capeId; com.astrea.capes.CapeRenderer.setSelectedCape(capeId); }
-        }));
     }
 
     private void drawAbout(int x, int y, int w) {
