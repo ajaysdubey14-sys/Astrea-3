@@ -2,4 +2,4 @@ ASTREA RNG reveal textures
 
 Community SkyBlock item art in this folder is sourced from the skyblock-assets collection (https://github.com/skyblockstats/skyblock-assets), using FurfSky Reborn and Ectoplasm texture-pack artwork. Individual pack artwork remains attributed to its respective creators. The skyblock-assets code repository includes an MIT license.
 
-Original ASTREA pixel icons: atom_splitter.png, smite_vii.png, critical_vi.png, ender_slayer_vii.png.
+Original ASTREA pixel icons: archfiend_dice.png, smite_vii.png, critical_vi.png, ender_slayer_vii.png.
