@@ -35,7 +35,17 @@ public final class ReminderManager {
         return true;
     }
 
-    public static long remainingSeconds(int slot) {\n        if (!occupied(slot)) return 0L;\n        return Math.max(0L, (END[slot - 1] - System.currentTimeMillis() + 999L) / 1000L);\n    }\n\n    public static boolean occupied(int slot) {
+    public static long remainingSeconds(int slot) {
+        if (!occupied(slot)) return 0L;
+        return Math.max(0L, (END[slot - 1] - System.currentTimeMillis() + 999L) / 1000L);
+    }
+
+    public static long remainingSeconds(int slot) {
+        if (!occupied(slot)) return 0L;
+        return Math.max(0L, (END[slot - 1] - System.currentTimeMillis() + 999L) / 1000L);
+    }
+
+    public static boolean occupied(int slot) {
         return slot >= 1 && slot <= 5 && OCCUPIED[slot - 1];
     }
 
@@ -56,7 +66,8 @@ public final class ReminderManager {
         return end == value.length() && total > 0L ? total : -1L;
     }
 
-    public static void tick(boolean inSkyblock) {\n        if (Features.reminders == null || !Features.reminders.enabled()) return;
+    public static void tick(boolean inSkyblock) {
+        if (Features.reminders == null || !Features.reminders.enabled()) return;
         if (!inSkyblock) {
             for (int i = 0; i < 5; i++) { OCCUPIED[i] = false; END[i] = 0L; LOCATION_ACTIVE[i] = false; }
             previousSidebar = "";
