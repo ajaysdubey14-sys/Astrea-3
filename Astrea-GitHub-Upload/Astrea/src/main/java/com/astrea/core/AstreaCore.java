@@ -7,6 +7,7 @@ import com.astrea.events.KeyEvents;
 import com.astrea.events.TickEvents;
 import com.astrea.events.WorldEvents;
 import com.astrea.hud.HudRenderer;
+import com.astrea.feature.NameStudio;
 import net.minecraftforge.client.ClientCommandHandler;
 import net.minecraftforge.common.MinecraftForge;
 import org.apache.logging.log4j.Logger;
@@ -39,6 +40,7 @@ public final class AstreaCore {
         MinecraftForge.EVENT_BUS.register(new WorldEvents());
         MinecraftForge.EVENT_BUS.register(new HudRenderer());
         MinecraftForge.EVENT_BUS.register(new KeyEvents());
+        MinecraftForge.EVENT_BUS.register(new NameStudio());
         ClientCommandHandler.instance.registerCommand(new AstreaCommand());
     }
 
