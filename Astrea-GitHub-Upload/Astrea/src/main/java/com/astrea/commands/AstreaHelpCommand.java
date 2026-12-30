@@ -13,6 +13,7 @@ public class AstreaHelpCommand extends CommandBase {
         ChatUtils.send("§d§lASTREA §7— Quick commands");
         ChatUtils.send("§b/astrea §7Open the configuration menu");
         ChatUtils.send("§b/astrea hud §7Open the HUD editor");
+        ChatUtils.send("§b/astrea nc §7Open Name Studio for your held item");
         ChatUtils.send("§b/astrea slayer §7Open Slayer settings");
         ChatUtils.send("§b/astrea timer start [name] §7Start a timer");
         ChatUtils.send("§b/astrea timer stop <1-5> §7Stop a timer");
