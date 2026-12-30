@@ -50,6 +50,8 @@ public final class Features {
     public static Setting.Text[] countdownMessages = new Setting.Text[5];
     public static Setting.Text[] locationTriggers = new Setting.Text[5];
     public static Setting.Text[] locationMessages = new Setting.Text[5];
+    public static Feature goalBoard;
+    public static Setting.Text[] goalTasks = new Setting.Text[5];
 
     private Features() {}
 
@@ -177,7 +179,7 @@ public final class Features {
         reminderDefaultMessage = reminders.add(new Setting.Text("defaultMessage", "Universal message",
                 "Used by every reminder unless its own message is set", "Reminder finished!"));
         reminderColor = reminders.add(new Setting.Color("messageColor", "Message colour",
-                "Text colour for all reminder popups (no background)", "FFFFFF"));
+                "Text colour for all reminder popups (no background)", "000000"));
         reminderSize = reminders.add(new Setting.Slider("messageSize", "Message size",
                 "Scale of reminder text", 0.5, 2.0, 0.1, 1.0));
         reminderDuration = reminders.add(new Setting.Slider("messageDuration", "Message duration",
@@ -194,6 +196,46 @@ public final class Features {
             locationMessages[i] = reminders.add(new Setting.Text("locationMessage" + (i + 1),
                     "Location " + (i + 1) + " message", "Leave blank to use the universal message", ""));
             locationMessages[i].section = "Location reminders";
+        }
+
+
+        goalBoard = REGISTRY.register(new Feature("goalBoard", "Goal Board",
+                "Your own five-task checklist shown in a movable on-screen taskbar",
+                Category.GENERAL, true, true).inSection("Goal Board"));
+        for (int i = 0; i < 5; i++) {
+            goalTasks[i] = goalBoard.add(new Setting.Text("goalTask" + (i + 1),
+                    "Task " + (i + 1), "Maximum 15 characters, including spaces. Leave blank to hide this row.", ""));
+            goalTasks[i].section = "Tasks";
+        }
+        HudFeature goalBoardHud = REGISTRY.register(new HudFeature("goalBoardHud", "Goal Board taskbar",
+                "Movable taskbar for your personal goals; drag it in the HUD editor",
+                Category.GENERAL, true, 0.02, 0.45, new HudFeature.Content() {
+            public List<String> lines(boolean preview) {
+                List<String> lines = new java.util.ArrayList<String>();
+                if (!goalBoard.enabled()) return lines;
+                lines.add("GOALS");
+                if (preview) {
+                    lines.add("• Example task");
+                    lines.add("• Another goal");
+                    return lines;
+                }
+                for (Setting.Text task : goalTasks) {
+                    String value = task.value == null ? "" : task.value.trim();
+                    if (!value.isEmpty()) {
+                        if (value.length() > 15) value = value.substring(0, 15);
+                        lines.add("• " + value);
+                    }
+                }
+                return lines.size() == 1 ? new java.util.ArrayList<String>() : lines;
+            }
+        }));
+        goalBoardHud.inSection("HUD");
+        goalBoardHud.textColor.value = "FFFFFF";
+        goalBoardHud.background.value = "171322";
+        goalBoardHud.opacity.set(0.72);
+        for (Setting setting : goalBoardHud.settings()) {
+            if (setting.id.equals("x") || setting.id.equals("y") || setting.id.equals("scale")) setting.section = "Position";
+            else setting.section = "Appearance";
         }
 
         Feature performance = REGISTRY.register(new Feature("performance", "Detection rate",
