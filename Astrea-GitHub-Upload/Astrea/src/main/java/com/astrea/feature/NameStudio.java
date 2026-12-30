@@ -97,6 +97,14 @@ public final class NameStudio {
         return ITEM_NAMES.get(itemKey(stack));
     }
 
+    /** Used by the held-item name renderer as well as other vanilla display-name callers. */
+    public static String overrideDisplayName(String vanilla, ItemStack stack) {
+        load();
+        if (!itemEnabled || stack == null) return vanilla;
+        String custom = ITEM_NAMES.get(itemKey(stack));
+        return custom == null ? vanilla : custom;
+    }
+
     public static void setItemName(ItemStack stack, String name) {
         load();
         if (name == null || name.trim().isEmpty()) ITEM_NAMES.remove(itemKey(stack));
