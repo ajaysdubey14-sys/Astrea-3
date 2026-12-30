@@ -679,21 +679,22 @@ public class AstreaGUI extends GuiScreen {
             editing = null;
             AstreaCore.get().config().saveIfDirty();
         } else if (searching) {
-            search = type(search, typed, key);
+            search = type(search, typed, key, 48);
             scroll = 0;
         } else if (editing != null) {
-            editing.value = type(editing.value, typed, key);
+            editing.value = type(editing.value, typed, key,
+                    editing.id.startsWith("goalTask") ? 15 : 48);
             changed();
         } else {
             super.keyTyped(typed, key);
         }
     }
 
-    private static String type(String text, char typed, int key) {
+    private static String type(String text, char typed, int key, int maxLength) {
         if (key == Keyboard.KEY_BACK) {
             return text.isEmpty() ? text : text.substring(0, text.length() - 1);
         }
-        return ChatAllowedCharacters.isAllowedCharacter(typed) && text.length() < 48 ? text + typed : text;
+        return ChatAllowedCharacters.isAllowedCharacter(typed) && text.length() < maxLength ? text + typed : text;
     }
 
     @Override
