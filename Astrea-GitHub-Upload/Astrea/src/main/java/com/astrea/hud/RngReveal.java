@@ -72,11 +72,15 @@ public final class RngReveal {
         int cy = screen.getScaledHeight() / 2;
         float angle = (float) ((System.currentTimeMillis() - startedAt) * 0.18);
 
-        boolean cosmic = Features.rngRevealStyle != null && Features.rngRevealStyle.get().toLowerCase(Locale.ROOT).contains("cosmic");
-        if (cosmic) {
-            drawStarFlight(cx, cy, angle, fade, (float) t, eased);
-        } else if (Features.rngRevealRings != null && Features.rngRevealRings.value) {
-            drawRings(cx, cy, angle, fade, eased);
+        String style = Features.rngRevealStyle == null ? "Classic" : Features.rngRevealStyle.get();
+        if (isStyleEnabled(style)) {
+            if ("Star Flight".equals(style) || "Cosmic / Star Flight".equals(style)) drawStarFlight(cx, cy, angle, fade, (float) t, eased);
+            else if ("Case Conveyor".equals(style)) drawCaseConveyor(cx, cy, angle, fade, eased);
+            else if ("Luck Wheel".equals(style)) drawLuckWheel(cx, cy, angle, fade, eased);
+            else if ("Slot Machine".equals(style)) drawSlotMachine(cx, cy, angle, fade, eased);
+            else if ("Card Pack".equals(style)) drawCardPack(cx, cy, angle, fade, eased);
+            else if ("Pachinko".equals(style)) drawPachinko(cx, cy, angle, fade, eased);
+            else if (Features.rngRevealRings != null && Features.rngRevealRings.value) drawRings(cx, cy, angle, fade, eased);
         }
 
         GlStateManager.pushMatrix();
@@ -214,6 +218,47 @@ public final class RngReveal {
         GlStateManager.popMatrix();
     }
 
+    private static boolean isStyleEnabled(String style) {
+        if ("Case Conveyor".equals(style)) return Features.rngRevealCaseConveyor == null || Features.rngRevealCaseConveyor.value;
+        if ("Luck Wheel".equals(style)) return Features.rngRevealLuckWheel == null || Features.rngRevealLuckWheel.value;
+        if ("Star Flight".equals(style) || "Cosmic / Star Flight".equals(style)) return Features.rngRevealStarFlight == null || Features.rngRevealStarFlight.value;
+        if ("Slot Machine".equals(style)) return Features.rngRevealSlotMachine == null || Features.rngRevealSlotMachine.value;
+        if ("Card Pack".equals(style)) return Features.rngRevealCardPack == null || Features.rngRevealCardPack.value;
+        if ("Pachinko".equals(style)) return Features.rngRevealPachinko == null || Features.rngRevealPachinko.value;
+        return true;
+    }
+    private static void beginFx() {
+        GlStateManager.pushMatrix(); GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0); GlStateManager.disableTexture2D();
+    }
+    private static void endFx() {
+        GlStateManager.enableTexture2D(); GlStateManager.disableBlend();
+        GlStateManager.color(1F, 1F, 1F, 1F); GlStateManager.popMatrix();
+    }
+    private static void drawCaseConveyor(int cx, int cy, float angle, float alpha, float progress) {
+        beginFx(); GL11.glLineWidth(2F);
+        for (int i=0;i<5;i++) { float x=cx-62+i*31+(angle*0.12F%31F); float a=alpha*(0.35F+0.6F*(1F-Math.abs(i-2)*0.17F));
+            GL11.glColor4f(0.55F,0.42F,1F,a); GL11.glBegin(GL11.GL_LINE_LOOP);
+            GL11.glVertex2f(x,cy+18); GL11.glVertex2f(x+23,cy+18); GL11.glVertex2f(x+23,cy+42); GL11.glVertex2f(x,cy+42); GL11.glEnd(); }
+        endFx();
+    }
+    private static void drawLuckWheel(int cx, int cy, float angle, float alpha, float progress) {
+        beginFx(); GL11.glLineWidth(2F); GL11.glPushMatrix(); GL11.glTranslatef(cx,cy,0); GL11.glRotatef(angle*0.75F,0,0,1);
+        GL11.glBegin(GL11.GL_LINES); for(int i=0;i<12;i++){ double a=i*Math.PI*2/12; GL11.glColor4f(0.95F,0.72F,0.32F,alpha*0.9F); GL11.glVertex2d(Math.cos(a)*12,Math.sin(a)*12); GL11.glVertex2d(Math.cos(a)*43,Math.sin(a)*43); } GL11.glEnd();
+        GL11.glBegin(GL11.GL_LINE_LOOP); for(int i=0;i<64;i++){double a=i*Math.PI*2/64;GL11.glVertex2d(Math.cos(a)*46,Math.sin(a)*46);} GL11.glEnd(); GL11.glPopMatrix(); endFx();
+    }
+    private static void drawSlotMachine(int cx, int cy, float angle, float alpha, float progress) {
+        beginFx(); GL11.glLineWidth(2.2F); GL11.glColor4f(0.95F,0.72F,0.30F,alpha); GL11.glBegin(GL11.GL_LINE_LOOP);
+        GL11.glVertex2f(cx-58,cy-27); GL11.glVertex2f(cx+58,cy-27); GL11.glVertex2f(cx+58,cy+27); GL11.glVertex2f(cx-58,cy+27); GL11.glEnd();
+        for(int i=0;i<3;i++){float x=cx-35+i*35;float pulse=(float)Math.abs(Math.sin(angle*0.035F+i));GL11.glColor4f(1F,0.83F,0.40F,alpha*(0.45F+pulse*0.5F));GL11.glBegin(GL11.GL_LINE_LOOP);GL11.glVertex2f(x-11,cy-17);GL11.glVertex2f(x+11,cy-17);GL11.glVertex2f(x+11,cy+17);GL11.glVertex2f(x-11,cy+17);GL11.glEnd();} endFx();
+    }
+    private static void drawCardPack(int cx, int cy, float angle, float alpha, float progress) {
+        beginFx(); GL11.glLineWidth(2F); for(int i=0;i<3;i++){float spread=(i-1)*(9F+progress*9F);GL11.glPushMatrix();GL11.glTranslatef(cx+spread,cy,0);GL11.glRotatef((i-1)*9F,0,0,1);GL11.glColor4f(0.72F,0.62F,1F,alpha*(i==1?0.95F:0.55F));GL11.glBegin(GL11.GL_LINE_LOOP);GL11.glVertex2f(-17,-25);GL11.glVertex2f(17,-25);GL11.glVertex2f(17,25);GL11.glVertex2f(-17,25);GL11.glEnd();GL11.glPopMatrix();} endFx();
+    }
+    private static void drawPachinko(int cx, int cy, float angle, float alpha, float progress) {
+        beginFx(); GL11.glPointSize(4F); GL11.glBegin(GL11.GL_POINTS); for(int row=0;row<4;row++){for(int col=0;col<7;col++){float x=cx-42+col*14+(row%2)*7;float y=cy-35+row*17;GL11.glColor4f(0.48F,0.85F,1F,alpha*0.8F);GL11.glVertex2f(x,y);}}
+        GL11.glColor4f(1F,0.78F,0.32F,alpha); GL11.glVertex2f(cx+(float)Math.sin(angle*0.025F)*34F,cy-28+progress*58F); GL11.glEnd(); endFx();
+    }
     private static ItemStack iconFor(String name) {
         String s = name.toLowerCase(Locale.ROOT);
         // Use distinct, intentional vanilla stand-ins; never show an emerald for Overflux.
