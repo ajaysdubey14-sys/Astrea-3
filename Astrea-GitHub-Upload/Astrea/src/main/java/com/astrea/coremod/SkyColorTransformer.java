@@ -45,9 +45,11 @@ public final class SkyColorTransformer implements IClassTransformer {
             }
             if (itemStackClass) continue;
             boolean skyMethod = ("getSkyColor".equals(method.name)
-                    || "func_76562_b".equals(method.name)) && method.desc.endsWith(")Lnet/minecraft/util/Vec3;");
+                    || "func_76562_b".equals(method.name) || "b".equals(method.name))
+                    && method.desc.endsWith(")Lnet/minecraft/util/Vec3;");
             boolean starMethod = ("getStarBrightness".equals(method.name)
-                    || "func_76563_a".equals(method.name)) && "(F)F".equals(method.desc);
+                    || "func_76563_a".equals(method.name) || "a".equals(method.name))
+                    && "(F)F".equals(method.desc);
             if (!skyMethod && !starMethod) {
                 continue;
             }
