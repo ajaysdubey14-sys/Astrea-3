@@ -42,6 +42,14 @@ public final class Features {
     public static Setting.Toggle timerHideInChat;
     public static Setting.Toggle timerHideInMenus;
     public static Setting.Toggle timerStopOnChat;
+    public static Feature reminders;
+    public static Setting.Text reminderDefaultMessage;
+    public static Setting.Color reminderColor;
+    public static Setting.Slider reminderSize;
+    public static Setting.Slider reminderDuration;
+    public static Setting.Text[] countdownMessages = new Setting.Text[5];
+    public static Setting.Text[] locationTriggers = new Setting.Text[5];
+    public static Setting.Text[] locationMessages = new Setting.Text[5];
 
     private Features() {}
 
@@ -162,6 +170,31 @@ public final class Features {
                 "Popup when Fakepixel SkyBlock is detected", Category.NOTIFICATIONS, true, true));
         alertSound = serverAlerts.add(new Setting.Toggle("sound", "Play sound", "Sound with the popup", false));
         alertSeconds = serverAlerts.add(new Setting.Slider("seconds", "Duration", "Seconds on screen", 1, 10, 1, 3));
+
+        reminders = REGISTRY.register(new Feature("reminders", "Custom reminders",
+                "Hidden countdown and location reminders with transparent on-screen messages",
+                Category.NOTIFICATIONS, true, true).inSection("Reminders"));
+        reminderDefaultMessage = reminders.add(new Setting.Text("defaultMessage", "Universal message",
+                "Used by every reminder unless its own message is set", "Reminder finished!"));
+        reminderColor = reminders.add(new Setting.Color("messageColor", "Message colour",
+                "Text colour for all reminder popups (no background)", "FFFFFF"));
+        reminderSize = reminders.add(new Setting.Slider("messageSize", "Message size",
+                "Scale of reminder text", 0.5, 2.0, 0.1, 1.0));
+        reminderDuration = reminders.add(new Setting.Slider("messageDuration", "Message duration",
+                "How long the reminder message stays visible", 1, 10, 1, 4));
+        for (int i = 0; i < 5; i++) {
+            countdownMessages[i] = reminders.add(new Setting.Text("countdownMessage" + (i + 1),
+                    "Countdown " + (i + 1) + " message", "Leave blank to use the universal message", ""));
+            countdownMessages[i].section = "Countdown messages";
+        }
+        for (int i = 0; i < 5; i++) {
+            locationTriggers[i] = reminders.add(new Setting.Text("locationTrigger" + (i + 1),
+                    "Location " + (i + 1) + " match", "Text found in the SkyBlock sidebar when entering this location", ""));
+            locationTriggers[i].section = "Location reminders";
+            locationMessages[i] = reminders.add(new Setting.Text("locationMessage" + (i + 1),
+                    "Location " + (i + 1) + " message", "Leave blank to use the universal message", ""));
+            locationMessages[i].section = "Location reminders";
+        }
 
         Feature performance = REGISTRY.register(new Feature("performance", "Detection rate",
                 "How often the server is checked", Category.PERFORMANCE, false, true));
