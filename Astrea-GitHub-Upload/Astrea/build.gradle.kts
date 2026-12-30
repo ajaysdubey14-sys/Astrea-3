@@ -31,6 +31,13 @@ dependencies {
     forge("net.minecraftforge:forge:1.8.9-11.15.1.2318-1.8.9")
 }
 
+tasks.jar {
+    manifest.attributes(
+        "FMLCorePlugin" to "com.astrea.coremod.AstreaCorePlugin",
+        "FMLCorePluginContainsFMLMod" to "true"
+    )
+}
+
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
 }
