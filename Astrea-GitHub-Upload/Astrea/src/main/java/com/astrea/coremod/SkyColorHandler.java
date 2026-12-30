@@ -30,6 +30,19 @@ public final class SkyColorHandler {
         return vanilla;
     }
 
+    /** Keeps decorative stars visible for selected presets on fixed-day servers. */
+    public static float overrideStarBrightness(float vanilla) {
+        if (Features.customSky == null || !Features.customSky.enabled()
+                || Features.skyPreset == null) {
+            return vanilla;
+        }
+        String preset = Features.skyPreset.get();
+        if ("Aether Blue".equals(preset) || "Galaxy Night".equals(preset)
+                || "Vanilla Night".equals(preset)) {
+            return 1.0F;
+        }
+        return vanilla;
+    }
     private static Vec3 rgb(int colour) {
         return new Vec3(((colour >> 16) & 255) / 255.0D,
                 ((colour >> 8) & 255) / 255.0D,
