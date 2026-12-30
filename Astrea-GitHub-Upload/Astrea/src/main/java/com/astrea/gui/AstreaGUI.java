@@ -512,7 +512,10 @@ public class AstreaGUI extends GuiScreen {
     private void drawReminders(int x, int y, int w, int mouseX, int mouseY) {
         drawString(fontRendererObj, "REMINDER SLOTS", x + 2, y + 2, Theme.ACCENT);
         drawString(fontRendererObj, "Hidden countdowns · text-only alerts · max 6 hours", x + 2, y + 13, Theme.TEXT_DIM);
-        button(x + w - 102, y + 1, 100, "Edit appearance", mouseX, mouseY, new Action() {
+        button(x + w - 190, y + 1, 82, Features.reminders.enabled() ? "Enabled" : "Disabled", mouseX, mouseY, new Action() {
+            public void run(int mx) { Features.reminders.setEnabled(!Features.reminders.enabled()); changed(); }
+        });
+        button(x + w - 102, y + 1, 100, "Edit settings", mouseX, mouseY, new Action() {
             public void run(int mx) { show(Category.NOTIFICATIONS, Features.reminders); }
         });
         int rowY = y + 32;
