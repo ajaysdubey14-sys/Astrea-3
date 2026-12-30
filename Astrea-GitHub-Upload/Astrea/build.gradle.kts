@@ -18,6 +18,10 @@ loom {
 }
 
 repositories {
+    // Forge's legacy 1.8.9 library repository can intermittently return 404/502
+    // for dependencies that are still available from the canonical Maven hosts.
+    maven("https://repo.maven.apache.org/maven2/")
+    maven("https://libraries.minecraft.net/")
     mavenCentral()
 }
 
