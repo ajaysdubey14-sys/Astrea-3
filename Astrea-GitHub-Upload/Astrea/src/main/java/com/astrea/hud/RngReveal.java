@@ -3,10 +3,12 @@ package com.astrea.hud;
 import com.astrea.core.Features;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import org.lwjgl.opengl.GL11;
 
@@ -17,7 +19,7 @@ import java.util.Map;
 /** Small, non-obscuring centre-screen reveal for genuine Slayer RNG drops. */
 public final class RngReveal {
     private static final Map<String, String[]> DROPS = new LinkedHashMap<String, String[]>();
-    private static ItemStack stack;
+    private static ResourceLocation iconTexture;
     private static String label = "";
     private static long startedAt;
     private static boolean soundPlayed;
@@ -40,15 +42,15 @@ public final class RngReveal {
         if (label == null) label = message;
         label = label.trim();
         if (label.length() > 64) label = label.substring(0, 64);
-        stack = iconFor(label);
+        iconTexture = iconFor(label);
         startedAt = System.currentTimeMillis();
         soundPlayed = false;
     }
 
     public static void render(RenderGameOverlayEvent.Post event, ScaledResolution screen) {
-        if (event.type != RenderGameOverlayEvent.ElementType.TEXT || stack == null) return;
+        if (event.type != RenderGameOverlayEvent.ElementType.TEXT || iconTexture == null) return;
         if (Features.rngRevealEnabled == null || !Features.rngRevealEnabled.value) {
-            stack = null;
+            iconTexture = null;
             return;
         }
         Minecraft mc = Minecraft.getMinecraft();
@@ -89,7 +91,8 @@ public final class RngReveal {
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
         GlStateManager.color(1.0F, 1.0F, 1.0F, fade);
-        mc.getRenderItem().renderItemAndEffectIntoGUI(stack, -8, -8);
+        mc.getTextureManager().bindTexture(iconTexture);
+        Gui.drawModalRectWithCustomSizedTexture(-8, -8, 0.0F, 0.0F, 16, 16, 16.0F, 128.0F);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.popMatrix();
 
@@ -259,27 +262,38 @@ public final class RngReveal {
         beginFx(); GL11.glPointSize(4F); GL11.glBegin(GL11.GL_POINTS); for(int row=0;row<4;row++){for(int col=0;col<7;col++){float x=cx-42+col*14+(row%2)*7;float y=cy-35+row*17;GL11.glColor4f(0.48F,0.85F,1F,alpha*0.8F);GL11.glVertex2f(x,y);}}
         GL11.glColor4f(1F,0.78F,0.32F,alpha); GL11.glVertex2f(cx+(float)Math.sin(angle*0.025F)*34F,cy-28+progress*58F); GL11.glEnd(); endFx();
     }
-    private static ItemStack iconFor(String name) {
+    private static ResourceLocation iconFor(String name) {
         String s = name.toLowerCase(Locale.ROOT);
-        // Use distinct, intentional vanilla stand-ins; never show an emerald for Overflux.
-        if (s.contains("overflux")) return new ItemStack(Items.redstone);
-        if (s.contains("judgement core") || s.contains("warden heart") || s.contains("inferno apex"))
-            return new ItemStack(Items.nether_star);
-        if (s.contains("capacitor") || s.contains("vertex") || s.contains("inverter"))
-            return new ItemStack(Items.redstone);
-        if (s.contains("atom splitter") || s.contains("scythe blade"))
-            return new ItemStack(Items.diamond_sword);
-        if (s.contains("rune")) return new ItemStack(Items.enchanted_book);
-        if (s.contains("dice")) return new ItemStack(Items.spawn_egg);
-        if (s.contains("etherwarp")) return new ItemStack(Items.ender_eye);
-        if (s.contains("web") || s.contains("mosquito") || s.contains("swatter"))
-            return new ItemStack(Items.string);
-        if (s.contains("egg")) return new ItemStack(Items.ghast_tear);
-        if (s.contains("talisman")) return new ItemStack(Items.golden_apple);
-        if (s.contains("distillate") || s.contains("potion")) return new ItemStack(Items.potionitem);
-        if (s.contains("catalyst") || s.contains("smite")) return new ItemStack(Items.diamond);
-        if (s.contains("horror")) return new ItemStack(Items.skull, 1, 2);
-        return new ItemStack(Items.diamond);
+        String id = null;
+
+        // Individual Hypixel SkyBlock item art (bundled locally; no resource pack required).
+        if (s.contains("overflux")) id = "overflux_capacitor";
+        else if (s.contains("judgement core")) id = "judgement_core";
+        else if (s.contains("warden heart")) id = "warden_heart";
+        else if (s.contains("inferno apex")) id = "inferno_apex";
+        else if (s.contains("inferno vertex")) id = "inferno_vertex";
+        else if (s.contains("subzero inverter")) id = "subzero_inverter";
+        else if (s.contains("atom splitter")) id = "atom_splitter";
+        else if (s.contains("scythe blade")) id = "scythe_blade";
+        else if (s.contains("beheaded horror")) id = "beheaded_horror";
+        else if (s.contains("revenant catalyst")) id = "revenant_catalyst";
+        else if (s.contains("couture")) id = "couture_rune";
+        else if (s.contains("bite rune")) id = "bite_rune";
+        else if (s.contains("rune")) id = "bite_rune";
+        else if (s.contains("sinful dice") || s.contains("archfiend dice")) id = "sinful_dice";
+        else if (s.contains("etherwarp")) id = "etherwarp_merger";
+        else if (s.contains("digested mosquito") || s.contains("mosquito")) id = "digested_mosquito";
+        else if (s.contains("fly swatter") || s.contains("swatter")) id = "fly_swatter";
+        else if (s.contains("tarantula web") || s.contains("web")) id = "tarantula_web";
+        else if (s.contains("red claw egg") || s.contains("egg")) id = "red_claw_egg";
+        else if (s.contains("talisman")) id = "tarantula_talisman";
+        else if (s.contains("grizzly bait")) id = "grizzly_bait";
+        else if (s.contains("distillate")) id = "gabagool_distillate";
+        else if (s.contains("smite")) id = "smite_vii";
+        else if (s.contains("critical")) id = "critical_vi";
+        else if (s.contains("ender slayer")) id = "ender_slayer_vii";
+        if (id == null) return null;
+        return new ResourceLocation("astrea", "textures/gui/rng/" + id + ".png");
     }
 
     public static String availableDrops() {
