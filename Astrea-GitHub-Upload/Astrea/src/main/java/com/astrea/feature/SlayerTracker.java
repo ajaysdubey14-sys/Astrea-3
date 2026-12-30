@@ -70,8 +70,11 @@ public final class SlayerTracker {
 
         // Count only genuine RNG-tier drops. Ordinary "RARE DROP!" messages are
         // frequent and must not affect the RNG counter or overwrite the last RNG drop.
-        boolean rngDrop = lower.contains("rngesus") || lower.contains("crazy rare")
-                || lower.contains("insane drop");
+        // Trigger the reveal only for Hypixel's two top-tier Slayer result banners.
+        // "CRAZY RARE DROP!" is the Pray RNGesus tier; "INSANE DROP!" is RNGesus Incarnate.
+        // Do not trigger merely because an unrelated message mentions RNGesus.
+        boolean rngDrop = lower.contains("crazy rare drop!")
+                || lower.contains("insane drop!");
         if (rngDrop) {
             String type = currentAreaType();
             if (type == null) type = lastSlayerType;
