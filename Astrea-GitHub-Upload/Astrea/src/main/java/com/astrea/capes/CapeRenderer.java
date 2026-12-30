@@ -43,14 +43,19 @@ public final class CapeRenderer {
 
     @SubscribeEvent
     public void onPlayerRender(RenderPlayerEvent.Pre event) {
-        addLayer(event.getRenderer());
+        addLayer((RenderPlayer) event.renderer);
     }
 
     private static void addLayer(RenderPlayer renderer) {
         if (renderer == null || INSTALLED.contains(renderer)) return;
         try {
-            Method method = renderer.getClass().getSuperclass()
-                    .getDeclaredMethod("addLayer", LayerRenderer.class);
+            Class<?> type = renderer.getClass();
+            Method method = null;
+            while (type != null && method == null) {
+                try { method = type.getDeclaredMethod("addLayer", LayerRenderer.class); }
+                catch (NoSuchMethodException ignored) { type = type.getSuperclass(); }
+            }
+            if (method == null) return;
             method.setAccessible(true);
             method.invoke(renderer, new AstreaCapeLayer(renderer));
             INSTALLED.add(renderer);
