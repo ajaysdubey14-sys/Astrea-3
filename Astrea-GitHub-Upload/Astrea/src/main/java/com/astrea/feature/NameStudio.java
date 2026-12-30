@@ -1,6 +1,8 @@
 package com.astrea.feature;
 
+import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.item.Item;
@@ -17,7 +19,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Client-only item tooltip renames. Never writes custom names to server item NBT. */
+/** Client-only tooltip renames. Custom names are never written to server item NBT. */
 public final class NameStudio {
     private static final Map<String, String> TYPE_NAMES = new HashMap<String, String>();
     private static final Map<String, String> ITEM_NAMES = new HashMap<String, String>();
@@ -43,13 +45,13 @@ public final class NameStudio {
             readMap(root, "types", TYPE_NAMES);
             readMap(root, "items", ITEM_NAMES);
         } catch (Exception ignored) {
-            // Keep the feature usable with defaults if its optional local file is damaged.
+            // A damaged optional local file should not prevent Minecraft from starting.
         }
     }
 
     private static void readMap(JsonObject root, String key, Map<String, String> target) {
         if (!root.has(key) || !root.get(key).isJsonObject()) return;
-        for (Map.Entry<String, com.google.gson.JsonElement> entry : root.getAsJsonObject(key).entrySet()) {
+        for (Map.Entry<String, JsonElement> entry : root.getAsJsonObject(key).entrySet()) {
             if (entry.getValue().isJsonPrimitive()) target.put(entry.getKey(), entry.getValue().getAsString());
         }
     }
@@ -59,8 +61,9 @@ public final class NameStudio {
         JsonObject root = new JsonObject();
         root.addProperty("typeEnabled", typeEnabled);
         root.addProperty("itemEnabled", itemEnabled);
-        root.add("types", new com.google.gson.Gson().toJsonTree(TYPE_NAMES));
-        root.add("items", new com.google.gson.Gson().toJsonTree(ITEM_NAMES));
+        Gson gson = new Gson();
+        root.add("types", gson.toJsonTree(TYPE_NAMES));
+        root.add("items", gson.toJsonTree(ITEM_NAMES));
         File file = file();
         File parent = file.getParentFile();
         if (!parent.isDirectory() && !parent.mkdirs()) return;
@@ -84,7 +87,7 @@ public final class NameStudio {
         return (id == null ? "unknown" : id.toString()) + "#" + stack.getMetadata();
     }
 
-    /** Includes the stack's own NBT so distinct uniquely-tagged items can be renamed separately. */
+    /** Slot plus item NBT distinguishes identical-looking stacks in the player's inventory. */
     public static String itemKey(ItemStack stack, int slot) {
         if (stack == null) return "";
         String nbt = stack.hasTagCompound() ? stack.getTagCompound().toString() : "";
@@ -96,9 +99,9 @@ public final class NameStudio {
         return TYPE_NAMES.get(typeKey(stack));
     }
 
-    public static String getItemName(ItemStack stack) {
+    public static String getItemName(ItemStack stack, int slot) {
         load();
-        return ITEM_NAMES.get(itemKey(stack));
+        return ITEM_NAMES.get(itemKey(stack, slot));
     }
 
     public static void setTypeName(ItemStack stack, String name) {
@@ -108,10 +111,10 @@ public final class NameStudio {
         save();
     }
 
-    public static void setItemName(ItemStack stack, String name) {
+    public static void setItemName(ItemStack stack, int slot, String name) {
         load();
-        if (name == null || name.trim().isEmpty()) ITEM_NAMES.remove(itemKey(stack));
-        else ITEM_NAMES.put(itemKey(stack), name);
+        if (name == null || name.trim().isEmpty()) ITEM_NAMES.remove(itemKey(stack, slot));
+        else ITEM_NAMES.put(itemKey(stack, slot), name);
         save();
     }
 
@@ -119,7 +122,17 @@ public final class NameStudio {
     public void onTooltip(ItemTooltipEvent event) {
         if (event.itemStack == null) return;
         load();
-        int slot = -1;\n        net.minecraft.client.entity.EntityPlayerSP player = net.minecraft.client.Minecraft.getMinecraft().thePlayer;\n        if (player != null) {\n            for (int i = 0; i < player.inventory.mainInventory.length; i++) {\n                if (player.inventory.mainInventory[i] == event.itemStack) { slot = i; break; }\n            }\n        }\n        String custom = itemEnabled && slot >= 0 ? ITEM_NAMES.get(itemKey(event.itemStack, slot)) : null;
+        int slot = -1;
+        net.minecraft.client.entity.EntityPlayerSP player = net.minecraft.client.Minecraft.getMinecraft().thePlayer;
+        if (player != null) {
+            for (int i = 0; i < player.inventory.mainInventory.length; i++) {
+                if (player.inventory.mainInventory[i] == event.itemStack) {
+                    slot = i;
+                    break;
+                }
+            }
+        }
+        String custom = itemEnabled && slot >= 0 ? ITEM_NAMES.get(itemKey(event.itemStack, slot)) : null;
         if (custom == null && typeEnabled) custom = TYPE_NAMES.get(typeKey(event.itemStack));
         if (custom != null && !event.toolTip.isEmpty()) event.toolTip.set(0, custom);
     }
