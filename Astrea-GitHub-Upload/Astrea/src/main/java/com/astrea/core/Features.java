@@ -38,6 +38,12 @@ public final class Features {
     public static Setting.Toggle rngRevealEnabled;
     public static Setting.Toggle rngRevealRings;
     public static Setting.Choice rngRevealStyle;
+    public static Setting.Toggle rngRevealCaseConveyor;
+    public static Setting.Toggle rngRevealLuckWheel;
+    public static Setting.Toggle rngRevealStarFlight;
+    public static Setting.Toggle rngRevealSlotMachine;
+    public static Setting.Toggle rngRevealCardPack;
+    public static Setting.Toggle rngRevealPachinko;
     public static Setting.Toggle rngRevealSound;
     public static Setting.Slider rngRevealDuration;
     public static Setting.Slider rngRevealSize;
@@ -136,9 +142,22 @@ public final class Features {
         rngRevealEnabled.section = "RNG Reveal";
         rngRevealRings = slayer.add(new Setting.Toggle("rngRevealRings", "Rotating ring effects", "Show orbiting energy rings around the revealed item", true));
         rngRevealRings.section = "RNG Reveal";
-        rngRevealStyle = slayer.add(new Setting.Choice("rngRevealStyle", "Reveal style",
-                "Choose the visual style used for RNG drops", 0, "Classic", "Cosmic / Star Flight"));
-        rngRevealStyle.section = "RNG Reveal";
+        rngRevealStyle = slayer.add(new Setting.Choice("rngRevealStyle", "Selected animation",
+                "Choose which enabled reveal animation plays for a rare drop", 0,
+                "Classic", "Case Conveyor", "Luck Wheel", "Star Flight", "Slot Machine", "Card Pack", "Pachinko"));
+        rngRevealStyle.section = "Reveal animations";
+        rngRevealCaseConveyor = slayer.add(new Setting.Toggle("rngRevealCaseConveyor", "Case Conveyor", "Allow the Case Conveyor reveal animation", true));
+        rngRevealCaseConveyor.section = "Animation toggles";
+        rngRevealLuckWheel = slayer.add(new Setting.Toggle("rngRevealLuckWheel", "Luck Wheel", "Allow the Luck Wheel reveal animation", true));
+        rngRevealLuckWheel.section = "Animation toggles";
+        rngRevealStarFlight = slayer.add(new Setting.Toggle("rngRevealStarFlight", "Star Flight", "Allow the Cosmic / Star Flight reveal animation", true));
+        rngRevealStarFlight.section = "Animation toggles";
+        rngRevealSlotMachine = slayer.add(new Setting.Toggle("rngRevealSlotMachine", "Slot Machine", "Allow the Slot Machine reveal animation", true));
+        rngRevealSlotMachine.section = "Animation toggles";
+        rngRevealCardPack = slayer.add(new Setting.Toggle("rngRevealCardPack", "Card Pack", "Allow the Card Pack reveal animation", true));
+        rngRevealCardPack.section = "Animation toggles";
+        rngRevealPachinko = slayer.add(new Setting.Toggle("rngRevealPachinko", "Pachinko", "Allow the Pachinko reveal animation", true));
+        rngRevealPachinko.section = "Animation toggles";
         rngRevealSound = slayer.add(new Setting.Toggle("rngRevealSound", "Reveal sound", "Play a short sound when the item reaches full size", true));
         rngRevealSound.section = "RNG Reveal";
         rngRevealDuration = slayer.add(new Setting.Slider("rngRevealDuration", "Animation duration", "Total reveal duration in seconds", 0.5, 3.0, 0.25, 1.5));
