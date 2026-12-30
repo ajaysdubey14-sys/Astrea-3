@@ -86,6 +86,7 @@ public class AstreaCommand extends CommandBase {
             ChatUtils.send("Use a valid duration from 1s up to 6h (e.g. 15m or 1h30m)");
             return;
         }
+        if (!Features.reminders.enabled()) { ChatUtils.send("Enable reminders first: /astrea toggle reminders"); return; }
         if (!FakepixelDetector.onSkyblock()) { ChatUtils.send("Countdown reminders can only be started in SkyBlock"); return; }
         if (!ReminderManager.startCountdown(slot, seconds)) {
             ChatUtils.send("Reminder slot " + slot + " is occupied. Clear it with /astrea countdown " + slot + " 0 first.");
