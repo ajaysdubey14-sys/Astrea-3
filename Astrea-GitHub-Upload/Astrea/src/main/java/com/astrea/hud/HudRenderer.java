@@ -40,7 +40,6 @@ public class HudRenderer {
             return;
         }
         ScaledResolution screen = new ScaledResolution(mc);
-        RngReveal.render(event, screen);
         for (Feature f : Features.REGISTRY.all()) {
             if (f instanceof HudFeature && f.enabled() && !failed.contains(f.id)) {
                 try {
